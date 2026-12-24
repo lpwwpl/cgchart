@@ -18,7 +18,7 @@ public:
 	explicit CChartWidget(QWidget* parent = nullptr);
 
 	//third 
-	QWidget* CChartWidget::setBarChartThirdTrans(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData, std::vector<int> indexList, QWidget* parent = nullptr);
+	QWidget* setBarChartThirdTrans(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData, std::vector<int> indexList, QWidget* parent = nullptr);
 	//fov
 	QWidget* setChartFieldMap(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartFieldMapData, QWidget* parent = nullptr);
 

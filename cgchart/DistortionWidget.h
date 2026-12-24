@@ -19,7 +19,7 @@
 #include "PlotSetting.h"
 #include "QwtPropertyBrowser.h"
 #include "PlotBase.h"
-
+#include <math.h>
 namespace odesSolverDataStruct
 {
 	struct chart;

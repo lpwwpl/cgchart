@@ -6,7 +6,7 @@
 #include <memory>
 #include <limits>
 #include <utility>
-
+#include <math.h>
 
 namespace odesSolverDataStruct
 {

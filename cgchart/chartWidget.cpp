@@ -25,7 +25,7 @@ CChartWidget::CChartWidget(QWidget* parent): QWidget(parent, Qt::Window)
 QWidget* CChartWidget::setBarChartThirdTrans(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData, std::vector<int> indexList, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new ThirdAberrationPlot(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 
@@ -56,7 +56,7 @@ QWidget* CChartWidget::setChartFieldMap(
 QWidget* CChartWidget::setDotChart(std::shared_ptr<odesSolverDataStruct::dotChart>& pChartDotData, QWidget* parent)
 {
 	if (!pChartDotData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new SpotDiagramPlotter(parent);
 	if (!pRayChart->setData(pChartDotData)) { delete pRayChart; return nullptr; }
 
@@ -71,7 +71,7 @@ QWidget* CChartWidget::setDotChart(std::shared_ptr<odesSolverDataStruct::dotChar
 QWidget* CChartWidget::setMTFChartLine(std::shared_ptr<odesSolverDataStruct::chart> pChartData, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new MTFViewer(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 
@@ -85,7 +85,7 @@ QWidget* CChartWidget::setMTFChartLine(std::shared_ptr<odesSolverDataStruct::cha
 QWidget* CChartWidget::setDistortionChartLine(std::shared_ptr<odesSolverDataStruct::chart>& pChartData, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new DistortionGridWidget(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 
@@ -98,7 +98,7 @@ QWidget* CChartWidget::setDistortionChartLine(std::shared_ptr<odesSolverDataStru
 QWidget* CChartWidget::setAberrationChartLine(std::shared_ptr<odesSolverDataStruct::chart>& pChartData, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new AberrationWidget(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 
@@ -112,7 +112,7 @@ QWidget* CChartWidget::setAberrationChartLine(std::shared_ptr<odesSolverDataStru
 QWidget* CChartWidget::setFootPrintChartLine(std::shared_ptr<odesSolverDataStruct::chart>& pChartData, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new FootprintWidget(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 
@@ -126,7 +126,7 @@ QWidget* CChartWidget::setFootPrintChartLine(std::shared_ptr<odesSolverDataStruc
 QWidget* CChartWidget::setDeformationChart(std::shared_ptr<odesSolverDataStruct::chart>& pChartData, QWidget* parent)
 {
 	if (!pChartData)
-		return false;
+		return nullptr;
 	auto* pRayChart = new MultiDeformationViewer(parent);
 	if (!pRayChart->setData(pChartData)) { delete pRayChart; return nullptr; }
 

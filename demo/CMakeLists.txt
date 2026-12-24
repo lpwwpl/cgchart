@@ -66,7 +66,7 @@ set(
 
 set(
     CGCHART_CONFIG
-    "RelWithDebInfo"
+    "Release"
     CACHE STRING
     "cgchart build configuration"
 )

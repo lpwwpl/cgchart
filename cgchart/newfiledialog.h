@@ -1,11 +1,12 @@
 ﻿#ifndef NEWFILE_H
 #define NEWFILE_H
 
+#include "common.h"
 #include <QDialog>
 namespace Ui {
     class newFile;
 }
-enum EIES_VType;
+//enum EIES_VType;
 #include "cgchartExport.h"
 
 class CGCHART_API NewFileDialog : public QDialog

@@ -9,6 +9,7 @@
 #include "PlotSetting.h"
 #include "QwtPropertyBrowser.h"
 #include "PlotBase.h"
+#include <math.h>
 class QSplitter;
 namespace odesSolverDataStruct
 {
