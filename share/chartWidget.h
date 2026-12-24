@@ -1,7 +1,7 @@
 #pragma once
 #include <QWidget>
 #include "DataStruct.h"
-#include "testiesExport.h"
+#include "cgchartExport.h"
 namespace odesSolverDataStruct
 {
 	struct aberrThirdChart;
@@ -10,7 +10,7 @@ namespace odesSolverDataStruct
 	struct chart;
 }
 
-class TESTIES_API  CChartWidget : public QWidget {
+class CGCHART_API  CChartWidget : public QWidget {
 	Q_OBJECT
 public:
 	/** 构造分析图容器，初始化所需成员与默认状态。 */

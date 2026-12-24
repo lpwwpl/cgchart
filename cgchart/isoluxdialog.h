@@ -1,7 +1,7 @@
 ﻿#ifndef ISOLUXDIALOG_H
 #define ISOLUXDIALOG_H
 
-#include "testiesExport.h"
+#include "cgchartExport.h"
 #include <QDialog>
 #include <memory>
 #include <QOpenGLWidget>
@@ -18,7 +18,7 @@
 
 #include "IESIsoWidget.h"
 #include "IESLoader.h"
-#include "testiesExport.h"
+#include "cgchartExport.h"
 enum EPlaneType
 {
 	ePlaneX = 0,
@@ -140,7 +140,7 @@ private:
 // ============================================================
 // 对话框类（保持不变）
 // ============================================================
-class TESTIES_API ISOLuxDialog : public QDialog
+class CGCHART_API ISOLuxDialog : public QDialog
 {
 	Q_OBJECT
 

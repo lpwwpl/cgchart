@@ -28,7 +28,7 @@
 #include <QComboBox>
 #include <QStyleOptionViewItem>
 
-#include "testiesExport.h"
+#include "cgchartExport.h"
 
 #include <QStyledItemDelegate>
 
@@ -132,7 +132,7 @@
     public:
         QString oldStr;
     };
-    class TESTIES_API DoubleItemDelegate : public QStyledItemDelegate
+    class CGCHART_API DoubleItemDelegate : public QStyledItemDelegate
     {
         Q_OBJECT
 

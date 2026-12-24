@@ -6,9 +6,9 @@ namespace Ui {
     class newFile;
 }
 enum EIES_VType;
-#include "testiesExport.h"
+#include "cgchartExport.h"
 
-class TESTIES_API NewFileDialog : public QDialog
+class CGCHART_API NewFileDialog : public QDialog
 {
     Q_OBJECT
 

@@ -1,7 +1,7 @@
 ﻿#ifndef POLARDIALOG_H
 #define POLARDIALOG_H
 
-#include "testiesExport.h"
+#include "cgchartExport.h"
 #include <QDialog>
 #include <memory>
 
@@ -18,7 +18,7 @@ namespace Ui {
 class PolarDialog;
 }
 
-class TESTIES_API PolarDialog : public QDialog
+class CGCHART_API PolarDialog : public QDialog
 {
     Q_OBJECT
 

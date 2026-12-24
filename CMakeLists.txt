@@ -500,7 +500,7 @@ target_compile_definitions(cgchart
 
     PRIVATE
 
-        cgchart_BUILD_DLL
+       CGCHART_BUILD_DLL
 )
 
 target_compile_definitions(cgchart

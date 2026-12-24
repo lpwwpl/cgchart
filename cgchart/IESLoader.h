@@ -1,7 +1,7 @@
 ﻿#ifndef IESLOADER_H
 #define IESLOADER_H
 
-#include "testiesExport.h"
+#include "cgchartExport.h"
 #include <QString>
 #include <QVector>
 #include <QVector3D>
@@ -22,9 +22,9 @@ class IESLoader
 {
 public:
     /** 构造IES 数据加载器，初始化所需成员与默认状态。 */
-    TESTIES_API IESLoader();
+    CGCHART_API IESLoader();
     /** 析构IES 数据加载器，结束其生命周期及相关资源管理。 */
-    TESTIES_API ~IESLoader();
+    CGCHART_API ~IESLoader();
 
     // 加载IES文件
     /** 从指定文件读取 IES 数据并解析至光源模型。 */
@@ -42,13 +42,13 @@ public:
     /** 生成用于光强采样的 OpenGL 纹理。 */
     QOpenGLTexture* createTexture();
     /** 清除已加载的数据并重置缓存。 */
-    TESTIES_API void clear();
+    CGCHART_API void clear();
     /** 根据加载的 IES 光度数据准备绘图数组。 */
-    TESTIES_API void fillData();
+    CGCHART_API void fillData();
     /** 扩展并补全不同对称类型下的光度采样数据。 */
     void fillData_extend();
     /** 加载指定路径的 IES 光度文件。 */
-    TESTIES_API void loadIES(QString filename);
+    CGCHART_API void loadIES(QString filename);
     /** 对 C 型光度数据进行插值并生成展开后的方向与光强向量。 */
     void getCIntensityVectorized(int numThetas = 181, int numPhis = 361);
     /** 查找目标方位角在采样角序列中的位置。 */
@@ -67,7 +67,7 @@ public:
     int findClosestIndex(const std::vector<double>& array, double value);
 
     /** 根据光强分布进行积分，计算总光通量。 */
-    TESTIES_API double computeTotalFlux();
+    CGCHART_API double computeTotalFlux();
     // 计算函数
     /** 计算 XZ 平面上的照度采样矩阵。 */
     void calculateXZPlaneIlluminance();

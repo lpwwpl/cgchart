@@ -1,7 +1,7 @@
 ﻿#ifndef THREEDDIALOG_H
 #define THREEDDIALOG_H
 
-#include "testiesExport.h"
+#include "cgchartExport.h"
 #include <QDialog>
 #include <QOpenGLWidget>
 #include <QOpenGLFunctions_3_3_Core>
@@ -169,7 +169,7 @@ private:
 // ============================================================
 // 对话框类（基本不变）
 // ============================================================
-class TESTIES_API ThreeDDialog : public QDialog
+class CGCHART_API ThreeDDialog : public QDialog
 {
 	Q_OBJECT
 

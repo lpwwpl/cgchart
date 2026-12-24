@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
-#include "testiesExport.h"
+#include "cgchartExport.h"
 // Shared, Qt-independent forward and inverse numeric mapping for both the
 // legend and Qwt spectrograms. Color palette stops are always in [0, 1].
 namespace ColorBarScale
@@ -25,7 +25,7 @@ inline double logRatio(double high, double low)
                                    : std::log(high) - std::log(low);
 }
 
-class TESTIES_API Mapping
+class CGCHART_API Mapping
 {
 public:
     /** 构造数值映射对象，初始化所需成员与默认状态。 */
