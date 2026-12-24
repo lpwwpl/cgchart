@@ -104,7 +104,7 @@ MainWindow::MainWindow(QWidget* parent)
     //resizeDocks(docks, size, Qt::Orientation::Vertical);
 
     // init qrc
-    Q_INIT_RESOURCE(res);
+    //Q_INIT_RESOURCE(res);
 
     ui->tableWidget->horizontalHeader()->setStyleSheet("QHeaderView::section { background-color: rgba(0,255,0,60%); }");
     ui->tableWidget->verticalHeader()->setStyleSheet("QHeaderView::section { background-color: rgba(0,0,255,60%); }");

@@ -1,0 +1,320 @@
+cgchart 编译说明
+================
+
+一、工程目录
+------------
+
+Windows 工程目录：
+
+E:\cgchart
+
+进入工程：
+
+cd /d E:\cgchart
+
+
+二、Windows 编译环境
+--------------------
+
+推荐：
+
+- Visual Studio 2017
+- x64
+- Qt 5.12.11 MSVC2017 64 位
+- CMake 3.16 及以上
+
+Qt 路径示例：
+
+D:\Qt\Qt5.12.11\5.12.11\msvc2017_64
+
+
+三、编译 cgchart
+----------------
+
+先编译 cgchart 动态库。
+
+进入工程：
+
+cd /d E:\cgchart
+
+配置：
+
+cmake -S . -B build\cgchart -G "Visual Studio 15 2017" -A x64 -DCMAKE_PREFIX_PATH="D:\Qt\Qt5.12.11\5.12.11\msvc2017_64"
+
+
+编译：
+
+cmake --build build\cgchart --config RelWithDebInfo
+
+也可以使用 Release：
+
+cmake --build build\cgchart --config Release
+
+
+编译完成后，Demo 的 CMake 默认从这里查找 cgchart：
+
+E:\cgchart\build\cgchart
+
+
+以 RelWithDebInfo 为例：
+
+E:\cgchart\build\cgchart\bin\RelWithDebInfo\
+    cgchart.dll
+
+E:\cgchart\build\cgchart\lib\RelWithDebInfo\
+    cgchart.lib
+
+
+四、Qwt 和 PropertyBrowser
+--------------------------
+
+Demo 不再编译 Qwt 和 PropertyBrowser，只使用已经编译好的库。
+
+Demo CMake 默认位置：
+
+Qwt：
+
+E:\cgchart\dll\qwt
+
+PropertyBrowser：
+
+E:\cgchart\dll\property
+
+
+Qwt 默认需要：
+
+E:\cgchart\dll\qwt\include\qwt
+E:\cgchart\dll\qwt\lib\qwt.lib
+E:\cgchart\dll\qwt\bin\qwt.dll
+
+
+PropertyBrowser 默认需要：
+
+E:\cgchart\dll\property\include\PropertyBrowser
+E:\cgchart\dll\property\lib\property.lib
+E:\cgchart\dll\property\bin\property.dll
+
+
+如果实际目录不同，可以在 CMake 配置时指定：
+
+-DQWT_ROOT="你的Qwt目录"
+-DPROPERTY_ROOT="你的PropertyBrowser目录"
+
+
+五、编译 Demo
+-------------
+
+Demo 是独立的 CMake 工程。
+
+进入工程：
+
+cd /d E:\cgchart
+
+
+配置 Demo：
+
+cmake -S demo -B build\demo -G "Visual Studio 15 2017" -A x64 -DCMAKE_PREFIX_PATH="D:\Qt\Qt5.12.11\5.12.11\msvc2017_64"
+
+
+默认配置：
+
+CGCHART_ROOT
+    E:\cgchart
+
+CGCHART_BUILD_ROOT
+    E:\cgchart\build\cgchart
+
+CGCHART_CONFIG
+    RelWithDebInfo
+
+QWT_ROOT
+    E:\cgchart\dll\qwt
+
+PROPERTY_ROOT
+    E:\cgchart\dll\property
+
+
+如果 cgchart 不是默认位置：
+
+-DCGCHART_BUILD_ROOT="你的cgchart构建目录"
+
+
+例如：
+
+cmake -S demo -B build\demo -G "Visual Studio 15 2017" -A x64 -DCMAKE_PREFIX_PATH="D:\Qt\Qt5.12.11\5.12.11\msvc2017_64" -DCGCHART_BUILD_ROOT="E:\cgchart\build\cgchart"
+
+
+如果 Qwt/PropertyBrowser 不是默认位置，再增加：
+
+-DQWT_ROOT="你的Qwt目录"
+-DPROPERTY_ROOT="你的PropertyBrowser目录"
+
+
+
+六、编译 Demo
+-------------
+
+配置完成后：
+
+cmake --build build\demo --config RelWithDebInfo --target cgchart_demo
+
+
+也可以打开：
+
+build\demo\cgchart_demo.sln
+
+Visual Studio 中选择：
+
+RelWithDebInfo
+x64
+
+然后：
+
+生成
+→ 生成 cgchart_demo
+
+
+七、Demo 输出位置
+-----------------
+
+Demo EXE 默认输出到：
+
+E:\cgchart\build\cgchart\bin\RelWithDebInfo\
+
+
+因此最终目录希望保持：
+
+E:\cgchart\build\cgchart\bin\RelWithDebInfo\
+    cgchart.dll
+    cgchart_demo.exe
+    qwt.dll
+    property.dll
+
+
+其中：
+
+cgchart.dll
+    cgchart 编译得到。
+
+cgchart_demo.exe
+    Demo 编译得到。
+
+qwt.dll
+    来自：
+
+    E:\cgchart\dll\qwt\bin\qwt.dll
+
+property.dll
+    来自：
+
+    E:\cgchart\dll\property\bin\property.dll
+
+
+八、将三个 DLL 放到 Demo 目录
+----------------------------
+
+当前 Demo CMake 不自动复制 Qwt 和 PropertyBrowser 的 DLL。
+
+编译完成后执行：
+
+cd /d E:\cgchart
+
+copy /Y dll\qwt\bin\qwt.dll build\cgchart\bin\RelWithDebInfo\
+
+
+copy /Y dll\property\bin\property.dll build\cgchart\bin\RelWithDebInfo\
+
+
+cgchart.dll 本身已经在：
+
+build\cgchart\bin\RelWithDebInfo\
+
+
+因此最终：
+
+E:\cgchart\build\cgchart\bin\RelWithDebInfo\
+├─ cgchart.dll
+├─ cgchart_demo.exe
+├─ qwt.dll
+└─ property.dll
+
+
+九、运行 Demo
+-------------
+
+进入运行目录：
+
+cd /d E:\cgchart\build\cgchart\bin\RelWithDebInfo
+
+
+运行：
+
+cgchart_demo.exe
+
+
+也可以直接双击：
+
+cgchart_demo.exe
+
+
+十、安装
+-----------
+
+cgchart 安装：
+
+cmake --install build\cgchart --config RelWithDebInfo --prefix E:\cgchart\install
+
+
+安装完成后：
+
+E:\cgchart\install\
+
+
+具体安装内容由当前 cgchart/CMakeLists.txt 中的 install() 配置决定。
+
+
+
+
+
+
+Linux 编译 cgchart
+------------------------
+
+进入工程：
+
+cd /path/to/cgchart
+
+
+配置：
+
+cmake -S . -B build/cgchart   -DCMAKE_BUILD_TYPE=Release
+
+编译：
+
+cmake --build build/cgchart -j$(nproc)
+
+
+Linux 编译 Demo
+----------------------
+
+Demo 同样不会重新编译 cgchart。
+
+需要先完成 cgchart 编译，然后配置 Demo：
+
+cmake -S demo -B build/demo   -DCMAKE_BUILD_TYPE=Release  -DCGCHART_BUILD_ROOT=/path/to/cgchart/build/cgchart
+
+
+编译：
+
+cmake --build build/demo --target cgchart_demo -j$(nproc)
+
+
+运行：
+
+./build/cgchart/bin/Release/cgchart_demo
+
+
+如果提示找不到 libcgchart.so、libqwt.so 或 libproperty.so，
+检查对应的 Qwt、PropertyBrowser 和 cgchart 动态库目录以及
+Demo 的 RPATH 配置。
+
