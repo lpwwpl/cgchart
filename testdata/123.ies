@@ -1,0 +1,16 @@
+IESNA:IESNA:LM-63-2002
+[ISSUEDATE] Creation date of this file
+[LAMP] Lamp description
+[LAMPCAT] Lamp catalogue number
+[LUMCAT] Luminaire catalog number
+[LUMINAIRE] Luminaire description
+[MANUFAC] Manufacturer of luminaire
+[TEST] Test report number and laboratory
+[TESTLAB] Test laboratory
+TILT=NONE
+1 5000 1 2 2 1 1 0 0 0
+1 1 1000
+0 180
+0 360
+1000 1000
+1000 1000

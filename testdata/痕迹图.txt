@@ -1,0 +1,50 @@
+
+
+Footprint limits      
+Footprint limits on surface 1         
+Field                 0         
+
+         LEFT    -6.906070
+        RIGHT     6.906070
+          TOP     6.906070
+       BOTTOM    -6.906070
+       RADIUS     6.906070
+
+Footprint limits on surface 1         
+Field                 1         
+
+         LEFT    -6.950269
+        RIGHT     6.950269
+          TOP   -16.103019
+       BOTTOM   -30.031466
+       RADIUS    30.031466
+
+Footprint limits on surface 1         
+Field                 2         
+
+         LEFT    -7.088390
+        RIGHT     7.088390
+          TOP   -39.550277
+       BOTTOM   -53.860829
+       RADIUS    53.860829
+
+Footprint limits on surface 1         
+Field                 3         
+
+         LEFT    -7.336149
+        RIGHT     7.336149
+          TOP   -62.872146
+       BOTTOM   -77.950482
+       RADIUS    77.950482
+
+Footprint limits on surface 1         
+Field                 all       
+
+         LEFT    -7.336149
+        RIGHT     7.336149
+          TOP     6.906070
+       BOTTOM   -77.950482
+       RADIUS    77.950482
+
+
+
