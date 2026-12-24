@@ -1,6 +1,6 @@
 ﻿#ifndef MTFVIEWWIDGET_H
 #define MTFVIEWWIDGET_H
-
+#include <memory>
 #include <QWidget>
 #include <QVector>
 #include <QPointF>

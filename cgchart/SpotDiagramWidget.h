@@ -1,6 +1,6 @@
 ﻿#ifndef SPOTDIAGRAMWIDGET_H
 #define SPOTDIAGRAMWIDGET_H
-
+#include <memory>
 #include <QWidget>
 #include <QVBoxLayout>
 #include <QFile>

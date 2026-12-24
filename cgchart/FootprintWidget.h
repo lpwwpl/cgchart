@@ -1,6 +1,6 @@
 ﻿#ifndef FOOTPRINTWIDGET_H
 #define FOOTPRINTWIDGET_H
-
+#include <memory>
 #include <QWidget>
 #include <QVector>
 #include <QString>

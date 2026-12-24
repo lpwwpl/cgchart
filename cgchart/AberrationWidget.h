@@ -1,6 +1,6 @@
 ﻿#ifndef ABERRATIONWIDGET_H
 #define ABERRATIONWIDGET_H
-
+#include <memory>
 #include <QWidget>
 #include <QVector>
 #include <QString>

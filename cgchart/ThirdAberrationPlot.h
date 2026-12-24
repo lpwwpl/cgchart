@@ -1,6 +1,6 @@
 ﻿#ifndef THIRDABERRATIONPLOT_H
 #define THIRDABERRATIONPLOT_H
-
+#include <memory>
 #include <QWidget>
 #include <vector>
 #include <QStringList>

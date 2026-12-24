@@ -1,6 +1,6 @@
 ﻿#ifndef MULTIDEFORMATIONVIEWER_H
 #define MULTIDEFORMATIONVIEWER_H
-
+#include <memory>
 #include <QWidget>
 #include <QGridLayout>
 #include <vector>

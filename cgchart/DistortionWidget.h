@@ -1,6 +1,6 @@
 ﻿#ifndef DISTORTIONGRIDWIDGET_H
 #define DISTORTIONGRIDWIDGET_H
-
+#include <memory>
 #include <QWidget>
 #include <QVector>
 #include <QPointF>
