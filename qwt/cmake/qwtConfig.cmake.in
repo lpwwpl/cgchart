@@ -1,0 +1,9 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Qt5 5.12.11 COMPONENTS
+    Core Gui Widgets Svg OpenGL PrintSupport Concurrent
+)
+find_dependency(OpenGL)
+include("${CMAKE_CURRENT_LIST_DIR}/qwtTargets.cmake")
+check_required_components(qwt)

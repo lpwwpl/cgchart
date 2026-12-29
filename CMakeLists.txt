@@ -18,6 +18,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 # ============================================================
 # Qt
@@ -74,249 +75,10 @@ foreach(CONFIG Debug Release RelWithDebInfo MinSizeRel)
 endforeach()
 
 # ============================================================
-# Qwt / PropertyBrowser install 根目录
-#
-# 默认：
-#
-# dll/qwt/
-#   include/
-#   lib/
-#   bin/
-#
-# dll/property/
-#   include/
-#   lib/
-#   bin/
-#
-# CMake GUI 中只需要修改：
-#
-# QWT_ROOT
-# PROPERTY_ROOT
+# Qwt / PropertyBrowser
 # ============================================================
-
-set(
-    QWT_ROOT
-    "${CMAKE_CURRENT_SOURCE_DIR}/dll/qwt"
-    CACHE PATH
-    "Qwt install root directory"
-)
-
-set(
-    PROPERTY_ROOT
-    "${CMAKE_CURRENT_SOURCE_DIR}/dll/property"
-    CACHE PATH
-    "PropertyBrowser install root directory"
-)
-
-message(STATUS "")
-message(STATUS "============================================")
-message(STATUS "Third party libraries")
-message(STATUS "QWT_ROOT      = ${QWT_ROOT}")
-message(STATUS "PROPERTY_ROOT = ${PROPERTY_ROOT}")
-message(STATUS "============================================")
-message(STATUS "")
-
-# ============================================================
-# 检查头文件目录
-# ============================================================
-
-if(NOT EXISTS "${QWT_ROOT}/include")
-    message(FATAL_ERROR
-        "Qwt include directory does not exist:\n"
-        "    ${QWT_ROOT}/include\n"
-        "Please set QWT_ROOT to Qwt install directory."
-    )
-endif()
-
-if(NOT EXISTS "${PROPERTY_ROOT}/include")
-    message(FATAL_ERROR
-        "PropertyBrowser include directory does not exist:\n"
-        "    ${PROPERTY_ROOT}/include\n"
-        "Please set PROPERTY_ROOT to PropertyBrowser install directory."
-    )
-endif()
-
-# ============================================================
-# Qwt
-#
-# IMPORTED:
-# cgchart 只链接已经编译好的 Qwt
-# 不重新编译 Qwt
-# ============================================================
-
-add_library(qwt SHARED IMPORTED GLOBAL)
-
-# ------------------------------------------------------------
-# Windows
-# ------------------------------------------------------------
-
-if(WIN32)
-
-    set(QWT_IMPLIB
-        "${QWT_ROOT}/lib/qwt.lib"
-    )
-
-    set(QWT_DLL
-        "${QWT_ROOT}/bin/qwt.dll"
-    )
-
-    if(NOT EXISTS "${QWT_IMPLIB}")
-        message(FATAL_ERROR
-            "Qwt import library does not exist:\n"
-            "    ${QWT_IMPLIB}\n"
-            "Expected directory structure:\n"
-            "    QWT_ROOT/include\n"
-            "    QWT_ROOT/lib/qwt.lib\n"
-            "    QWT_ROOT/bin/qwt.dll"
-        )
-    endif()
-
-    if(NOT EXISTS "${QWT_DLL}")
-        message(FATAL_ERROR
-            "Qwt DLL does not exist:\n"
-            "    ${QWT_DLL}"
-        )
-    endif()
-
-    set_target_properties(qwt PROPERTIES
-
-        IMPORTED_IMPLIB
-            "${QWT_IMPLIB}"
-
-        IMPORTED_LOCATION
-            "${QWT_DLL}"
-
-        INTERFACE_INCLUDE_DIRECTORIES
-            "${QWT_ROOT}/include/qwt"
-
-		INTERFACE_COMPILE_DEFINITIONS
-        "QWT_DLL"
-    )
-
-# ------------------------------------------------------------
-# Linux
-# ------------------------------------------------------------
-
-elseif(UNIX)
-
-    set(QWT_SO
-        "${QWT_ROOT}/lib/libqwt.so"
-    )
-
-    if(NOT EXISTS "${QWT_SO}")
-        message(FATAL_ERROR
-            "Qwt shared library does not exist:\n"
-            "    ${QWT_SO}\n"
-            "Expected directory structure:\n"
-            "    QWT_ROOT/include\n"
-            "    QWT_ROOT/lib/libqwt.so"
-        )
-    endif()
-
-    set_target_properties(qwt PROPERTIES
-
-        IMPORTED_LOCATION
-            "${QWT_SO}"
-
-        INTERFACE_INCLUDE_DIRECTORIES
-            "${QWT_ROOT}/include/qwt"
-    )
-
-else()
-
-    message(FATAL_ERROR
-        "Unsupported platform."
-    )
-
-endif()
-
-# ============================================================
-# PropertyBrowser
-#
-# IMPORTED:
-# cgchart 只链接已经编译好的 PropertyBrowser
-# 不重新编译 PropertyBrowser
-# ============================================================
-
-add_library(property SHARED IMPORTED GLOBAL)
-
-# ------------------------------------------------------------
-# Windows
-# ------------------------------------------------------------
-
-if(WIN32)
-
-    set(PROPERTY_IMPLIB
-        "${PROPERTY_ROOT}/lib/property.lib"
-    )
-
-    set(PROPERTY_DLL
-        "${PROPERTY_ROOT}/bin/property.dll"
-    )
-
-    if(NOT EXISTS "${PROPERTY_IMPLIB}")
-        message(FATAL_ERROR
-            "PropertyBrowser import library does not exist:\n"
-            "    ${PROPERTY_IMPLIB}\n"
-            "Expected directory structure:\n"
-            "    PROPERTY_ROOT/include\n"
-            "    PROPERTY_ROOT/lib/property.lib\n"
-            "    PROPERTY_ROOT/bin/property.dll"
-        )
-    endif()
-
-    if(NOT EXISTS "${PROPERTY_DLL}")
-        message(FATAL_ERROR
-            "PropertyBrowser DLL does not exist:\n"
-            "    ${PROPERTY_DLL}"
-        )
-    endif()
-
-    set_target_properties(property PROPERTIES
-
-        IMPORTED_IMPLIB
-            "${PROPERTY_IMPLIB}"
-
-        IMPORTED_LOCATION
-            "${PROPERTY_DLL}"
-
-        INTERFACE_INCLUDE_DIRECTORIES
-            "${PROPERTY_ROOT}/include/PropertyBrowser"
-    )
-
-# ------------------------------------------------------------
-# Linux
-# ------------------------------------------------------------
-
-elseif(UNIX)
-
-    set(PROPERTY_SO
-        "${PROPERTY_ROOT}/lib/libproperty.so"
-    )
-
-    if(NOT EXISTS "${PROPERTY_SO}")
-        message(FATAL_ERROR
-            "PropertyBrowser shared library does not exist:\n"
-            "    ${PROPERTY_SO}\n"
-            "Expected directory structure:\n"
-            "    PROPERTY_ROOT/include\n"
-            "    PROPERTY_ROOT/lib/libproperty.so"
-        )
-    endif()
-
-    set_target_properties(property PROPERTIES
-
-        IMPORTED_LOCATION
-            "${PROPERTY_SO}"
-
-        INTERFACE_INCLUDE_DIRECTORIES
-            "${PROPERTY_ROOT}/include/PropertyBrowser"
-
-		INTERFACE_COMPILE_DEFINITIONS
-			"QT_QTPROPERTYBROWSER_IMPORT"
-    )
-
-endif()
+find_package(qwt CONFIG REQUIRED)
+find_package(property CONFIG REQUIRED)
 
 # ============================================================
 # cgchart 源文件
@@ -506,7 +268,6 @@ target_compile_definitions(cgchart
 target_compile_definitions(cgchart
 
     PUBLIC
-		QT_QTPROPERTYBROWSER_IMPORT
         USE_QT
         QT_DISABLE_DEPRECATED_BEFORE=0
 )
@@ -514,6 +275,10 @@ target_compile_definitions(cgchart
 # ============================================================
 # Windows
 # ============================================================
+
+if(NOT WIN32)
+    target_compile_definitions(cgchart PUBLIC QT_QTPROPERTYBROWSER_IMPORT)
+endif()
 
 if(WIN32)
 
@@ -562,8 +327,8 @@ target_link_libraries(cgchart
 
         OpenGL::GL
 
-        qwt
-        property
+        qwt::qwt
+        property::property
 )
 
 # ============================================================
@@ -590,14 +355,14 @@ if(WIN32)
             ${CMAKE_COMMAND}
             -E
             copy_if_different
-            "${QWT_DLL}"
+            "$<TARGET_FILE:qwt::qwt>"
             "$<TARGET_FILE_DIR:cgchart>"
 
         COMMAND
             ${CMAKE_COMMAND}
             -E
             copy_if_different
-            "${PROPERTY_DLL}"
+            "$<TARGET_FILE:property::property>"
             "$<TARGET_FILE_DIR:cgchart>"
 
         COMMENT
@@ -626,7 +391,7 @@ if(UNIX AND NOT APPLE)
     set_target_properties(cgchart PROPERTIES
 
         BUILD_RPATH
-            "${QWT_ROOT}/lib;${PROPERTY_ROOT}/lib"
+            "$<TARGET_FILE_DIR:qwt::qwt>;$<TARGET_FILE_DIR:property::property>"
 
         INSTALL_RPATH
             "$ORIGIN"
@@ -666,6 +431,7 @@ install(
     FILES
 
         share/DataStruct.h
+        share/chartWidget.h
     DESTINATION
 
         ${CMAKE_INSTALL_INCLUDEDIR}/share
@@ -711,6 +477,28 @@ install(
 )
 
 # ============================================================
+# CMake Package Config
+# ============================================================
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/cgchartConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/cgchartConfig.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/cgchart
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/cgchartConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/cgchartConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/cgchartConfigVersion.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/cgchart
+)
+
+# ============================================================
 # 配置信息
 # ============================================================
 
@@ -719,23 +507,8 @@ message(STATUS "============================================")
 message(STATUS "cgchart configuration")
 message(STATUS "============================================")
 message(STATUS "Qt version        : ${Qt5Core_VERSION}")
-message(STATUS "Qwt root          : ${QWT_ROOT}")
-message(STATUS "Property root     : ${PROPERTY_ROOT}")
-
-if(WIN32)
-
-    message(STATUS "Qwt lib           : ${QWT_IMPLIB}")
-    message(STATUS "Qwt dll           : ${QWT_DLL}")
-
-    message(STATUS "Property lib      : ${PROPERTY_IMPLIB}")
-    message(STATUS "Property dll      : ${PROPERTY_DLL}")
-
-elseif(UNIX)
-
-    message(STATUS "Qwt so            : ${QWT_SO}")
-    message(STATUS "Property so       : ${PROPERTY_SO}")
-
-endif()
-
+message(STATUS "Dependencies root : ${CGCHART_DEPS_ROOT}")
+message(STATUS "Qwt cmake         : ${qwt_DIR}")
+message(STATUS "Property cmake    : ${property_DIR}")
 message(STATUS "============================================")
 message(STATUS "")

@@ -11,6 +11,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 find_package(Qt5 5.12.11 REQUIRED COMPONENTS
     Core
@@ -142,4 +143,26 @@ export(
     EXPORT qwtTargets
     FILE "${CMAKE_CURRENT_BINARY_DIR}/qwtTargets.cmake"
     NAMESPACE qwt::
+)
+
+# ============================================================
+# CMake Package Config
+# ============================================================
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/qwtConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/qwtConfig.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/qwt
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/qwtConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(
+    FILES
+        "${CMAKE_CURRENT_BINARY_DIR}/qwtConfig.cmake"
+        "${CMAKE_CURRENT_BINARY_DIR}/qwtConfigVersion.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/qwt
 )

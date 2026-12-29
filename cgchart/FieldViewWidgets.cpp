@@ -531,130 +531,88 @@ void FieldViewWidgets::slotUpdateItemStyle(
     m_plot->replot();
 }
 
-void FieldViewWidgets::parseChartData(
-    std::shared_ptr<
-        odesSolverDataStruct::fieldMapChart> pChartData)
+void FieldViewWidgets::parseChartData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
 {
     m_fieldData.clear();
 
-    maxMagnitude =
-        std::numeric_limits<double>::lowest();
+    maxMagnitude = std::numeric_limits<double>::lowest();
 
-    minMagnitude =
-        std::numeric_limits<double>::max();
+    minMagnitude = std::numeric_limits<double>::max();
 
-    const size_t count =
-        std::max(
-            pChartData->point.size(),
-            pChartData->startPoint.size());
+    const size_t count = std::max(pChartData->point.size(),pChartData->startPoint.size());
 
-    for (size_t i = 0;
-         i < count;
-         ++i) {
-        if (i >= pChartData->point.size() &&
-            i >= pChartData->startPoint.size()) {
+    for (size_t i = 0;i < count;++i) 
+	{
+        if (i >= pChartData->point.size() && i >= pChartData->startPoint.size()) 
+		{
             continue;
         }
 
-        const odesSolverDataStruct::point2D start =
-            i < pChartData->startPoint.size()
-                ? pChartData->startPoint[i]
-                : pChartData->point[i];
+        const odesSolverDataStruct::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
 
         FieldData data;
 
-        data.index =
-            static_cast<int>(i);
+        data.index = static_cast<int>(i);
 
-        data.xField =
-            start.x();
+        data.xField = start.x();
 
-        data.yField =
-            start.y();
+        data.yField = start.y();
 
         double dx = 0.0;
         double dy = 0.0;
 
-        if (i <
-            pChartData->xDist.size()) {
-            dx =
-                pChartData->xDist[i];
+        if (i < pChartData->xDist.size()) 
+		{
+            dx = pChartData->xDist[i];
         }
 
-        if (i <
-            pChartData->yDist.size()) {
-            dy =
-                pChartData->yDist[i];
+        if (i < pChartData->yDist.size()) 
+		{
+            dy = pChartData->yDist[i];
         }
 
-        if (i <
-            pChartData->endPoint.size()) {
-            dx =
-                pChartData->endPoint[i].x() -
-                start.x();
-
-            dy =
-                pChartData->endPoint[i].y() -
-                start.y();
+        if (i < pChartData->endPoint.size()) 
+		{
+            dx = pChartData->endPoint[i].x() - start.x();
+            dy = pChartData->endPoint[i].y() - start.y();
         }
 
-        data.magnitude =
-            std::sqrt(
-                dx * dx +
-                dy * dy);
+        data.magnitude = std::sqrt(dx * dx + dy * dy);
 
-        if (pChartData->drawType ==
-                odesSolverDataStruct::scalarGraph &&
-            i <
-                pChartData->radiaus.size()) {
-            data.magnitude =
-                pChartData->radiaus[i];
+        if (pChartData->drawType == odesSolverDataStruct::scalarGraph && i < pChartData->radiaus.size()) 
+		{
+            data.magnitude = pChartData->radiaus[i];
         }
 
-        if (i <
-            pChartData->angles.size()) {
-            data.angle =
-                pChartData->angles[i];
+        if (i < pChartData->angles.size()) {
+            data.angle = pChartData->angles[i];
         }
         else {
-            data.angle =
-                std::atan2(
-                    dy,
-                    dx) *
-                180.0 /
-                std::acos(-1.0);
+            data.angle = std::atan2(dy,dx) * 180.0 /std::acos(-1.0);
         }
 
         m_fieldData.append(data);
 
-        maxMagnitude =
-            std::max(
-                maxMagnitude,
-                data.magnitude);
+        maxMagnitude = std::max(maxMagnitude,data.magnitude);
 
-        minMagnitude =
-            std::min(
-                minMagnitude,
-                data.magnitude);
+        minMagnitude = std::min(minMagnitude,data.magnitude);
     }
 
-    if (m_fieldData.isEmpty()) {
+    if (m_fieldData.isEmpty()) 
+	{
         maxMagnitude = 0.0;
         minMagnitude = 0.0;
     }
 }
 
-bool FieldViewWidgets::setData(
-    std::shared_ptr<
-        odesSolverDataStruct::fieldMapChart> pChartData)
+bool FieldViewWidgets::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
 {
     if (!pChartData) {
         return false;
     }
 
     clearData();
-    parseChartData(
-        pChartData);
+    parseChartData(pChartData);
 
     if (m_fieldData.isEmpty()) {
         return false;
@@ -683,11 +641,9 @@ bool FieldViewWidgets::setData(
     }
 
     if (m_fieldMapTypeCombo) {
-        const QSignalBlocker blocker(
-            m_fieldMapTypeCombo);
+        const QSignalBlocker blocker(m_fieldMapTypeCombo);
 
-        m_fieldMapTypeCombo->setCurrentIndex(
-            m_fieldMapType);
+        m_fieldMapTypeCombo->setCurrentIndex(m_fieldMapType);
     }
 
     updateCurrentTypeView();
@@ -695,38 +651,29 @@ bool FieldViewWidgets::setData(
     return true;
 }
 
-void FieldViewWidgets::setDrawType(
-    int drawType)
+void FieldViewWidgets::setDrawType(int drawType)
 {
-    if (drawType < Arrow ||
-        drawType > Cone) {
+    if (drawType < Arrow || drawType > Cone) {
         return;
     }
 
-    m_fieldMapType =
-        drawType;
+    m_fieldMapType = drawType;
 
     if (m_fieldMapTypeCombo) {
-        const QSignalBlocker blocker(
-            m_fieldMapTypeCombo);
-
-        m_fieldMapTypeCombo->setCurrentIndex(
-            drawType);
+        const QSignalBlocker blocker(m_fieldMapTypeCombo);
+        m_fieldMapTypeCombo->setCurrentIndex(drawType);
     }
 
     updateCurrentTypeView();
 }
 
-void FieldViewWidgets::slotFieldMapTypeChanged(
-    int index)
+void FieldViewWidgets::slotFieldMapTypeChanged(int index)
 {
-    if (index < Arrow ||
-        index > Cone) {
+    if (index < Arrow || index > Cone) {
         return;
     }
 
-    m_fieldMapType =
-        index;
+    m_fieldMapType = index;
 
     updateCurrentTypeView();
 }
@@ -770,51 +717,25 @@ void FieldViewWidgets::drawCurrentType()
 
 void FieldViewWidgets::drawFieldArrows()
 {
-    const double xRange =
-        m_plot->axisScaleDiv(
-            QwtPlot::xBottom).range();
+    const double xRange = m_plot->axisScaleDiv(QwtPlot::xBottom).range();
 
-    const double yRange =
-        m_plot->axisScaleDiv(
-            QwtPlot::yLeft).range();
+    const double yRange = m_plot->axisScaleDiv(QwtPlot::yLeft).range();
 
-    const double baseArrowLength =
-        qMin(
-            xRange,
-            yRange) *
-        0.08;
+    const double baseArrowLength = qMin( xRange, yRange) * 0.08;
 
     int index = 0;
 
-    for (const FieldData& data :
-         m_fieldData) {
-        const double arrowLength =
-            getArrowLength(
-                data.magnitude) *
-            baseArrowLength;
+    for (const FieldData& data : m_fieldData) {
+        const double arrowLength = getArrowLength(data.magnitude) * baseArrowLength;
+        const QColor arrowColor = getArrowColor(data.magnitude);
 
-        const QColor arrowColor =
-            getArrowColor(
-                data.magnitude);
+        const QPen arrowPen = getArrowPen(data.magnitude);
 
-        const QPen arrowPen =
-            getArrowPen(
-                data.magnitude);
+        ArrowItem* arrow = new ArrowItem(data.xField,data.yField,data.angle,arrowLength,arrowColor,arrowPen.widthF());
 
-        ArrowItem* arrow =
-            new ArrowItem(
-                data.xField,
-                data.yField,
-                data.angle,
-                arrowLength,
-                arrowColor,
-                arrowPen.widthF());
+        arrow->attach(m_plot);
 
-        arrow->attach(
-            m_plot);
-
-        m_arrowItems.append(
-            arrow);
+        m_arrowItems.append(arrow);
 
         MTFPlotItem item;
         item.index = index;
@@ -827,67 +748,42 @@ void FieldViewWidgets::drawFieldArrows()
         item.m_group = 0;
         item.m_item = arrow;
 
-        m_settings->m_items[index] =
-            item;
+        m_settings->m_items[index] = item;
 
         ++index;
     }
 }
 
-FieldGlyphItem* FieldViewWidgets::createGlyph(
-    FieldMapType type,
-    const FieldData& data) const
+FieldGlyphItem* FieldViewWidgets::createGlyph(FieldMapType type,const FieldData& data) const
 {
-    FieldGlyphItem::Shape shape =
-        FieldGlyphItem::Circle;
+    FieldGlyphItem::Shape shape = FieldGlyphItem::Circle;
 
     if (type == Line) {
-        shape =
-            FieldGlyphItem::Line;
+        shape = FieldGlyphItem::Line;
     }
     else if (type == Cone) {
-        shape =
-            FieldGlyphItem::Cone;
+        shape = FieldGlyphItem::Cone;
     }
 
     /*
      * Exactly the same sizing rule as
      * FieldGlyphWidget::loadFieldDataFile().
      */
-    const double size =
-        shape == FieldGlyphItem::Line
-            ? data.magnitude
-            : 0.12 +
-                1.25 *
-                    data.magnitude;
+    const double size = shape == FieldGlyphItem::Line ? data.magnitude : 0.12 + 1.25 * data.magnitude;
 
-    return new FieldGlyphItem(
-        shape,
-        data.xField,
-        data.yField,
-        data.angle,
-        size,
-        Qt::black,
-        0.8);
+    return new FieldGlyphItem(shape,data.xField,data.yField,data.angle,size,Qt::black,0.8);
 }
 
 void FieldViewWidgets::drawFieldGlyphs()
 {
     int index = 0;
 
-    for (const FieldData& data :
-         m_fieldData) {
-        FieldGlyphItem* glyph =
-            createGlyph(
-                static_cast<FieldMapType>(
-                    m_fieldMapType),
-                data);
+    for (const FieldData& data : m_fieldData) {
+        FieldGlyphItem* glyph = createGlyph(static_cast<FieldMapType>(m_fieldMapType),data);
 
-        glyph->attach(
-            m_plot);
+        glyph->attach(m_plot);
 
-        m_glyphItems.append(
-            glyph);
+        m_glyphItems.append(glyph);
 
         MTFPlotItem item;
         item.index = index;
@@ -900,8 +796,7 @@ void FieldViewWidgets::drawFieldGlyphs()
         item.m_group = 0;
         item.m_item = glyph;
 
-        m_settings->m_items[index] =
-            item;
+        m_settings->m_items[index] = item;
 
         ++index;
     }

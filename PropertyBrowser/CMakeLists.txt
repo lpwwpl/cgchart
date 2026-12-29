@@ -18,6 +18,7 @@ set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTORCC ON)
 
 include(GNUInstallDirs)
+include(CMakePackageConfigHelpers)
 
 # ============================================================
 # Qt
@@ -395,6 +396,29 @@ export(
         property::
 )
 
+
+# ============================================================
+# CMake Package Config
+# ============================================================
+
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/propertyConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/propertyConfig.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/property
+)
+
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/propertyConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
+
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/propertyConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/propertyConfigVersion.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/property
+)
+
 # ============================================================
 # 配置信息
 # ============================================================
@@ -410,7 +434,7 @@ message(STATUS "Install prefix    : ${CMAKE_INSTALL_PREFIX}")
 
 if(WIN32)
     message(STATUS "Library type      : Windows DLL")
-    message(STATUS "Export all symbols: ON")
+    message(STATUS "DLL export macro  : QT_QTPROPERTYBROWSER_EXPORT")
 elseif(UNIX)
     message(STATUS "Library type      : Linux shared library")
 endif()
