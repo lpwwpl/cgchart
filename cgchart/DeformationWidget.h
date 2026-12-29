@@ -184,16 +184,9 @@ private:
     void loadData(const QString& dataFile);
     void computeGlobalZRange();
     void setupUI();
-    QwtPlot* createPlot(const QString& title, int fieldType,
-        double xmin, double xmax, double ymin, double ymax,bool isYTitle);
-    void addMarkers(QwtPlot* plot, const std::vector<double>& values,
-        const std::vector<NodeData>& nodes,
-        double xRange, double yRange,
-        size_t maxIdx, size_t minIdx,
-        double maxVal, double minVal);
-    void addInfoBox(QwtPlot* plot, int nodeCount, double minVal, double maxVal,
-        double xPos, double yPos);
-
+    QwtPlot* createPlot(const QString& title, int fieldType,double xmin, double xmax, double ymin, double ymax,bool isYTitle);
+    void addMarkers(QwtPlot* plot, const std::vector<double>& values,const std::vector<NodeData>& nodes,double xRange, double yRange,size_t maxIdx, size_t minIdx,double maxVal, double minVal);
+    void addInfoBox(QwtPlot* plot, int nodeCount, double minVal, double maxVal,double xPos, double yPos);
 
     QToolBar* m_toolBar;
     QwtPlot* m_plotX;

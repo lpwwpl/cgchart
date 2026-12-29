@@ -39,17 +39,12 @@ struct FieldData {
 class ArrowItem : public QwtPlotItem
 {
 public:
-    ArrowItem(double x, double y, double angle, double length,
-        const QColor& color, double width)
-        : m_x(x), m_y(y), m_angle(angle), m_length(length)
-        , m_color(color), m_width(width)
+    ArrowItem(double x, double y, double angle, double length,const QColor& color, double width) : m_x(x), m_y(y), m_angle(angle), m_length(length), m_color(color), m_width(width)
     {
         setZ(100); // 设置较高的Z值确保箭头在最前面
     }
 
-    virtual void draw(QPainter* painter,
-        const QwtScaleMap& xMap, const QwtScaleMap& yMap,
-        const QRectF& canvasRect) const override;
+    virtual void draw(QPainter* painter,const QwtScaleMap& xMap, const QwtScaleMap& yMap, const QRectF& canvasRect) const override;
 
 public:
     double m_x, m_y;

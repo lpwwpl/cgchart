@@ -163,8 +163,7 @@ MultiDeformationViewer::MultiDeformationViewer(QWidget* parent)
 {
 }
 // ==================== MultiDeformationViewer 实现 ====================
-MultiDeformationViewer::MultiDeformationViewer(const QString& dataFile, QWidget* parent)
-    : QWidget(parent), m_interp(nullptr), m_sharedColorBar(nullptr),
+MultiDeformationViewer::MultiDeformationViewer(const QString& dataFile, QWidget* parent) : QWidget(parent), m_interp(nullptr), m_sharedColorBar(nullptr),
     m_circleCenterX(0.0), m_circleCenterY(0.0), m_circleRadius(10.2)
 {
     loadData(dataFile);
@@ -736,9 +735,6 @@ void MultiDeformationViewer::setupUI()
     scaleDraw->enableComponent(QwtScaleDraw::Backbone, false);
 
 
-
-
-
     m_mainLayout->addWidget(m_sharedColorBar, 0, 2, 2, 1);
 
 
@@ -819,17 +815,12 @@ void MultiDeformationViewer::onPlotSelected(int index)
     if (!m_propertyBrowser)
     {
         // 创建属性浏览器，绑定当前图表的 settings 和控件
-        m_propertyBrowser = new QwtPropertyBrowser(info->settings,
-            info->plot,
-            info->grid,
-            info->legend,
-            this);
+        m_propertyBrowser = new QwtPropertyBrowser(info->settings,info->plot,info->grid,info->legend, this);
         connect(m_propertyBrowser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(updateXY()));
         connect(m_propertyBrowser, SIGNAL(signalYScaleAxes()), this, SLOT(updateAutoScaleY()));
         connect(m_propertyBrowser, SIGNAL(signalXScaleAxes()), this, SLOT(updateAutoScaleX()));
         connect(m_propertyBrowser, SIGNAL(signalUpdateLegend()), this, SLOT(updateLegend()));
-        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged,
-            this, &MultiDeformationViewer::onPropertyChanged);
+        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged, this, &MultiDeformationViewer::onPropertyChanged);
         m_controlLayout->addWidget(m_propertyBrowser);
 
         m_propertyBrowser->m_browser->removeProperty(m_propertyBrowser->group_curve);
@@ -1123,10 +1114,7 @@ QwtPlot* MultiDeformationViewer::createPlot(const QString& title, int fieldType,
     plot->setAxisScale(QwtPlot::xBottom, xmin, xmax);
     plot->setAxisScale(QwtPlot::yLeft, ymin, ymax);
 
-    CustomRasterData* rasterData = new CustomRasterData(*m_interp,
-        xmin, xmax, ymin, ymax,
-        fieldType, m_globalZmin, m_globalZmax, true,
-        m_circleCenterX, m_circleCenterY, m_circleRadius);
+    CustomRasterData* rasterData = new CustomRasterData(*m_interp,xmin, xmax, ymin, ymax,fieldType, m_globalZmin, m_globalZmax, true, m_circleCenterX, m_circleCenterY, m_circleRadius);
     QwtPlotSpectrogram* spectrogram = new QwtPlotSpectrogram();
     spectrogram->setData(rasterData);
     QwtLinearColorMap* colorMap = new QwtLinearColorMap(Qt::blue, Qt::red);
@@ -1181,8 +1169,7 @@ QwtPlot* MultiDeformationViewer::createPlot(const QString& title, int fieldType,
     plot->insertLegend(legend, QwtPlot::BottomLegend);
 
     // 连接图例点击信号
-    connect(legend, SIGNAL(clicked(const QVariant&, int)),
-        this, SLOT(onLegendClicked(const QVariant&)));
+    connect(legend, SIGNAL(clicked(const QVariant&, int)), this, SLOT(onLegendClicked(const QVariant&)));
     PlotSettings* settings = new PlotSettings();
 
     plot->replot();
@@ -1260,13 +1247,9 @@ void MultiDeformationViewer::addMarkers(QwtPlot* plot, const std::vector<double>
     minLabel->attach(plot);
 }
 
-void MultiDeformationViewer::addInfoBox(QwtPlot* plot, int nodeCount,
-    double minVal, double maxVal,
-    double xPos, double yPos) {
-    QString infoText = QString("Nodes: %1\nRange: [%2, %3]")
-        .arg(nodeCount)
-        .arg(minVal, 0, 'f', 3)
-        .arg(maxVal, 0, 'f', 3);
+void MultiDeformationViewer::addInfoBox(QwtPlot* plot, int nodeCount,double minVal, double maxVal,double xPos, double yPos) 
+{
+    QString infoText = QString("Nodes: %1\nRange: [%2, %3]").arg(nodeCount).arg(minVal, 0, 'f', 3).arg(maxVal, 0, 'f', 3);
     QwtPlotMarker* infoBox = new QwtPlotMarker();
     infoBox->setValue(xPos, yPos);
     QwtText text(infoText);
@@ -1284,8 +1267,7 @@ void MultiDeformationViewer::slotDisplayProperties(int value)
     m_controlWidget->setVisible(value);
 }
 
-bool MultiDeformationViewer::setData(
-    std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool MultiDeformationViewer::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
 {
     size_t count = std::numeric_limits<size_t>::max();
     for (size_t i = 0; i < 6; ++i) {
@@ -1298,7 +1280,8 @@ bool MultiDeformationViewer::setData(
 
     std::vector<NodeData> rawNodes;
     rawNodes.reserve(count);
-    for (size_t i = 0; i < count; ++i) {
+    for (size_t i = 0; i < count; ++i) 
+	{
         NodeData node;
         node.x = pChartData->chartLineList[0]->pointList[i]->Y;
         node.y = pChartData->chartLineList[1]->pointList[i]->Y;
@@ -1339,5 +1322,4 @@ bool MultiDeformationViewer::setData(
     computeGlobalZRange();
     setupUI();
     return true;
-
 }

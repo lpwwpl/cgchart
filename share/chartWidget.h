@@ -25,7 +25,6 @@ public:
 	//spotdiagram
 	QWidget* setDotChart(std::shared_ptr<odesSolverDataStruct::dotChart>& pChartDotData, QWidget* parent = nullptr);
 
-
 	//mtf
 	QWidget* setMTFChartLine(std::shared_ptr<odesSolverDataStruct::chart> pChartData, QWidget* parent = nullptr); //rayChart*  是需要替换的组件， 
 	//distortion

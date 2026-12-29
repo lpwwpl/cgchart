@@ -21,19 +21,16 @@ inline bool isValid(Mode mode)
 inline double logRatio(double high, double low)
 {
     const double relative = (high - low) / low;
-    return std::isfinite(relative) ? std::log1p(relative)
-                                   : std::log(high) - std::log(low);
+    return std::isfinite(relative) ? std::log1p(relative) : std::log(high) - std::log(low);
 }
 
 class CGCHART_API Mapping
 {
 public:
     /** 构造数值映射对象，初始化所需成员与默认状态。 */
-    Mapping(double minimum, double maximum, Mode mode)
-        : m_min(minimum), m_max(maximum), m_width(maximum - minimum)
+    Mapping(double minimum, double maximum, Mode mode) : m_min(minimum), m_max(maximum), m_width(maximum - minimum)
     {
-        if (!std::isfinite(m_min) || !std::isfinite(m_max)
-            || !std::isfinite(m_width) || m_width <= 0.0 || !isValid(mode))
+        if (!std::isfinite(m_min) || !std::isfinite(m_max) || !std::isfinite(m_width) || m_width <= 0.0 || !isValid(mode))
             return;
 
         m_valid = true;

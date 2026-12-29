@@ -56,8 +56,7 @@ void applyPalette(QwtLinearColorMap* map, ColorBarPalette::Scheme scheme)
 class LogColorMap final : public QwtLinearColorMap
 {
 public:
-    LogColorMap(double minimum, double maximum)
-        : m_mapping(minimum, maximum, ColorBarScale::Mode::Log) {}
+    LogColorMap(double minimum, double maximum) : m_mapping(minimum, maximum, ColorBarScale::Mode::Log) {}
 
     /** 根据数值及当前色标映射返回对应颜色。 */
     QRgb rgb(const QwtInterval& interval, double value) const override
@@ -100,8 +99,7 @@ private:
     {
         if (m_mapping.matches(interval.minValue(), interval.maxValue()))
             return m_mapping.position(value);
-        return ColorBarScale::Mapping(interval.minValue(), interval.maxValue(),
-                                      ColorBarScale::Mode::Log).position(value);
+        return ColorBarScale::Mapping(interval.minValue(), interval.maxValue(), ColorBarScale::Mode::Log).position(value);
     }
 
     const ColorBarScale::Mapping m_mapping;
@@ -115,13 +113,11 @@ class ColorBarValueSpinBox final : public QDoubleSpinBox
 {
 public:
     /** 构造色标数值编辑控件，初始化所需成员与默认状态。 */
-    explicit ColorBarValueSpinBox(ColorBarWidget* owner, QWidget* parent)
-        : QDoubleSpinBox(parent), m_owner(owner)
+    explicit ColorBarValueSpinBox(ColorBarWidget* owner, QWidget* parent) : QDoubleSpinBox(parent), m_owner(owner)
     {
         setLocale(QLocale::c());
         setDecimals(323);
-        setRange(-std::numeric_limits<double>::max(),
-                  std::numeric_limits<double>::max());
+        setRange(-std::numeric_limits<double>::max(),std::numeric_limits<double>::max());
         setKeyboardTracking(false);
         setButtonSymbols(QAbstractSpinBox::UpDownArrows);
         setAlignment(Qt::AlignLeft);
@@ -170,8 +166,7 @@ protected:
     /** 检查编辑器输入是否符合数值约束。 */
     QValidator::State validate(QString& input, int& pos) const override
     {
-        QDoubleValidator validator(-std::numeric_limits<double>::max(),
-                                    std::numeric_limits<double>::max(), 323);
+        QDoubleValidator validator(-std::numeric_limits<double>::max(),std::numeric_limits<double>::max(), 323);
         validator.setNotation(QDoubleValidator::ScientificNotation);
         QLocale locale = QLocale::c();
         locale.setNumberOptions(QLocale::RejectGroupSeparator);
@@ -208,8 +203,7 @@ protected:
         const double position = m_owner->normalizedPosition(m_owner->selectedValue());
         if (!std::isfinite(position))
             return;
-        const double next = m_owner->valueAtPosition(
-            std::min(std::max(position + steps * 0.01, 0.0), 1.0));
+        const double next = m_owner->valueAtPosition(std::min(std::max(position + steps * 0.01, 0.0), 1.0));
         m_owner->setSelectedValue(next);
         setSample(m_owner->selectedValue());
     }
@@ -506,8 +500,7 @@ QStringList ColorBarWidget::tickLabels(int count) const
         for (int i = 0; i < count; ++i)
         {
             const double value = tickValue(i, count);
-            const QString label = QString::number(value == 0.0 ? 0.0 : value,
-                                                  'e', precision);
+            const QString label = QString::number(value == 0.0 ? 0.0 : value, 'e', precision);
             if (!labels.isEmpty() && labels.last() == label)
                 distinct = false;
             labels.append(label);
@@ -528,11 +521,9 @@ QSize ColorBarWidget::minimumSizeHint() const
             textWidth = std::max(textWidth, fm.horizontalAdvance(label));
 
     const QSize controlsSize = m_controls ? m_controls->minimumSizeHint() : QSize(0, 0);
-    const int width = std::max({barWidth + tickLength + labelGap + textWidth,
-                                fm.horizontalAdvance(m_title), controlsSize.width()}) + 2 * margin;
+    const int width = std::max({barWidth + tickLength + labelGap + textWidth, fm.horizontalAdvance(m_title), controlsSize.width()}) + 2 * margin;
     const int titleHeight = m_title.isEmpty() ? 0 : fm.height() + titleGap;
-    return QSize(width, 2 * margin + titleHeight + 3 * fm.height() + 2
-                          + controlGap + controlsSize.height());
+    return QSize(width, 2 * margin + titleHeight + 3 * fm.height() + 2 + controlGap + controlsSize.height());
 }
 
 /** 返回控件的建议布局尺寸。 */
@@ -576,8 +567,7 @@ void ColorBarWidget::paintEvent(QPaintEvent*)
 
     const QRect area = legendArea();
     if (!m_title.isEmpty())
-        painter.drawText(QRect(area.left(), area.top(), area.width(), fm.height()),
-                         Qt::AlignHCenter | Qt::AlignVCenter, m_title);
+        painter.drawText(QRect(area.left(), area.top(), area.width(), fm.height()),Qt::AlignHCenter | Qt::AlignVCenter, m_title);
 
     const QRect bar = colorBarRect();
     if (bar.isEmpty())
@@ -594,8 +584,7 @@ void ColorBarWidget::paintEvent(QPaintEvent*)
     painter.drawImage(bar, strip);
     painter.drawRect(bar.adjusted(0, 0, -1, -1));
 
-    const int count = std::min(m_tickCount,
-                               std::max(2, height / (fm.height() + 4) + 1));
+    const int count = std::min(m_tickCount, std::max(2, height / (fm.height() + 4) + 1));
     const auto labels = tickLabels(count);
     const int tickStart = bar.right() + 1;
     const int labelStart = tickStart + tickLength + labelGap;
@@ -603,9 +592,7 @@ void ColorBarWidget::paintEvent(QPaintEvent*)
     {
         const int y = bar.bottom() - qRound(double(i) * height / (count - 1));
         painter.drawLine(tickStart, y, tickStart + tickLength, y);
-        painter.drawText(QRect(labelStart, y - fm.height() / 2,
-                               std::max(0, area.right() - labelStart + 1), fm.height()),
-                         Qt::AlignLeft | Qt::AlignVCenter, labels.at(i));
+        painter.drawText(QRect(labelStart, y - fm.height() / 2, std::max(0, area.right() - labelStart + 1), fm.height()), Qt::AlignLeft | Qt::AlignVCenter, labels.at(i));
     }
 
     if (m_hasSelection)

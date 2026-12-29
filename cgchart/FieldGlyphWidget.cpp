@@ -21,12 +21,10 @@
 #include <QTimer>
 #include <qwt_scale_widget.h>
 
-FieldGlyphItem::FieldGlyphItem(Shape s, double px, double py, double deg,
-                               double size, QColor c, double w)
+FieldGlyphItem::FieldGlyphItem(Shape s, double px, double py, double deg,double size, QColor c, double w)
     : shape(s), x(px), y(py), angle(deg), length(size), width(w), color(c) { setZ(100); }
 
-void FieldGlyphItem::draw(QPainter* p, const QwtScaleMap& xm,
-                          const QwtScaleMap& ym, const QRectF&) const {
+void FieldGlyphItem::draw(QPainter* p, const QwtScaleMap& xm, const QwtScaleMap& ym, const QRectF&) const {
     const QPointF center(xm.transform(x), ym.transform(y));
     const double rx=std::abs(xm.transform(x+length)-xm.transform(x));
     const double ry=std::abs(ym.transform(y+length)-ym.transform(y));
@@ -53,9 +51,9 @@ void FieldGlyphItem::draw(QPainter* p, const QwtScaleMap& xm,
 }
 
 FieldGlyphWidget::FieldGlyphWidget(FieldGlyphItem::Shape shape, QWidget* parent)
-  : QWidget(parent), m_shape(shape), m_base(new PlotBase(this)), m_browser(nullptr) {
-    m_browser=new QwtPropertyBrowser(m_base->m_settings,m_base->m_plot,
-                     m_base->m_grid,m_base->m_legend,this);
+	: QWidget(parent), m_shape(shape), m_base(new PlotBase(this)), m_browser(nullptr) 
+{
+    m_browser=new QwtPropertyBrowser(m_base->m_settings,m_base->m_plot,m_base->m_grid,m_base->m_legend,this);
     auto* layout=new QVBoxLayout(this);
     layout->setContentsMargins(0,0,0,0);
     auto* splitter = new QSplitter(this);
@@ -86,11 +84,13 @@ FieldGlyphWidget::FieldGlyphWidget(FieldGlyphItem::Shape shape, QWidget* parent)
     // Preserve the exact user-entered limits instead of Qwt rounding them.
     plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating, true);
     plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating, true);
-    { const bool oldBuilding = m_browser->m_bBuilding;
-      m_browser->m_bBuilding = true;
-      m_browser->applyXAxisSettings();
-      m_browser->applyYAxisSettings();
-      m_browser->m_bBuilding = oldBuilding; }
+    { 
+		const bool oldBuilding = m_browser->m_bBuilding;
+		m_browser->m_bBuilding = true;
+		m_browser->applyXAxisSettings();
+		m_browser->applyYAxisSettings();
+		m_browser->m_bBuilding = oldBuilding; 
+	}
     connect(m_base,SIGNAL(signalZoomIn()),this,SLOT(zoomIn()));
     connect(m_base,SIGNAL(signalZoomOut()),this,SLOT(zoomOut()));
     connect(m_base,SIGNAL(signalFitView()),this,SLOT(fitView()));
@@ -141,17 +141,21 @@ FieldGlyphWidget::FieldGlyphWidget(FieldGlyphItem::Shape shape, QWidget* parent)
     });
     setMinimumSize(640,480);
 }
+
 FieldGlyphWidget::~FieldGlyphWidget(){clearData();}
+
 void FieldGlyphWidget::applyAxes(){
     m_base->m_plot->setAxisScale(QwtPlot::xBottom,m_xMin,m_xMax);
     m_base->m_plot->setAxisScale(QwtPlot::yLeft,m_yMin,m_yMax);
     m_base->m_plot->replot();
 }
+
 void FieldGlyphWidget::clearData(){
     m_base->m_settings->m_items.clear();
     for(auto* item:m_items){item->detach();delete item;}
     m_items.clear();m_browser->updateItemCombo();m_base->m_plot->replot();
 }
+
 bool FieldGlyphWidget::loadFieldDataFile(const QString& path){
     QFile file(path);
     if(!file.open(QIODevice::ReadOnly|QIODevice::Text)){
@@ -186,6 +190,7 @@ bool FieldGlyphWidget::loadFieldDataFile(const QString& path){
     m_base->m_plot->replot();
     return !m_items.isEmpty();
 }
+
 void FieldGlyphWidget::slotUpdateItemStyle(int index){
     if(!m_base->m_settings->m_items.contains(index))return;
     const MTFPlotItem& prop=m_base->m_settings->m_items[index];
@@ -196,6 +201,7 @@ void FieldGlyphWidget::slotUpdateItemStyle(int index){
     item->color=prop.m_color;item->setVisible(prop.visible);
     m_base->m_plot->replot();
 }
+
 void FieldGlyphWidget::slotDisplayProperties(int state){}
 // Update axis limits and tick interval from the property model.  This is
 // called for min/max/step changes (signalUpdateScaleDiv).
@@ -248,29 +254,29 @@ void FieldGlyphWidget::syncAxisProperties(bool xAxis, bool yAxis){
     m_browser->m_bBuilding = oldBuilding;
 }
 
-void FieldGlyphWidget::autoAxis(bool xAxis){
-    if(m_updatingAxis) return;
-    QScopedValueRollback<bool> guard(m_updatingAxis,true);
-    double lo=std::numeric_limits<double>::max();
-    double hi=std::numeric_limits<double>::lowest();
-    for (const FieldGlyphItem* item : m_items){
-        if (!item->isVisible()) continue;
-        const double center = xAxis ? item->x : item->y;
-        // Account for the rendered glyph, including the cone tip.
-        const double reach=std::abs(item->length)*(item->shape==FieldGlyphItem::Cone?1.75:1.0);
-        lo=std::min(lo,center-reach);
-        hi=std::max(hi,center+reach);
-    }
-    if(lo>hi){lo=-16;hi=16;}
-    double margin=(hi-lo)*0.05;
-    if(margin<0.1)margin=0.1;
-    lo-=margin;hi+=margin;
-    auto* plot=m_base->m_plot;
-    const int axis=xAxis ? QwtPlot::xBottom : QwtPlot::yLeft;
-    // 0 asks Qwt to calculate a suitable major-tick interval.
-    plot->setAxisScale(axis,lo,hi,0.0);
-    plot->replot();
-    syncAxisProperties(xAxis,!xAxis);
+void FieldGlyphWidget::autoAxis(bool xAxis) {
+	if (m_updatingAxis) return;
+	QScopedValueRollback<bool> guard(m_updatingAxis, true);
+	double lo = std::numeric_limits<double>::max();
+	double hi = std::numeric_limits<double>::lowest();
+	for (const FieldGlyphItem* item : m_items) {
+		if (!item->isVisible()) continue;
+		const double center = xAxis ? item->x : item->y;
+		// Account for the rendered glyph, including the cone tip.
+		const double reach = std::abs(item->length)*(item->shape == FieldGlyphItem::Cone ? 1.75 : 1.0);
+		lo = std::min(lo, center - reach);
+		hi = std::max(hi, center + reach);
+	}
+	if (lo > hi) { lo = -16; hi = 16; }
+	double margin = (hi - lo)*0.05;
+	if (margin < 0.1)margin = 0.1;
+	lo -= margin; hi += margin;
+	auto* plot = m_base->m_plot;
+	const int axis = xAxis ? QwtPlot::xBottom : QwtPlot::yLeft;
+	// 0 asks Qwt to calculate a suitable major-tick interval.
+	plot->setAxisScale(axis, lo, hi, 0.0);
+	plot->replot();
+	syncAxisProperties(xAxis, !xAxis);
 }
 void FieldGlyphWidget::updateXScaleAxes(){
     if(m_updatingAxis)return;

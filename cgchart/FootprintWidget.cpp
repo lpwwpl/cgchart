@@ -580,42 +580,18 @@ void FootprintWidget::applyManualAxisRanges()
 
     if (!m_settings->xAxis.autoRange &&
         m_settings->xAxis.max > m_settings->xAxis.min) {
-        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
-        m_plot->setAxisScale(
-            QwtPlot::xBottom,
-            m_settings->xAxis.min,
-            m_settings->xAxis.max,
-            m_settings->xAxis.step > 0.0
-                ? m_settings->xAxis.step
-                : 0.0);
+        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating,true);
+        m_plot->setAxisScale(QwtPlot::xBottom,m_settings->xAxis.min, m_settings->xAxis.max,m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
     }
 
-    if (!m_settings->yAxis.autoRange &&
-        m_settings->yAxis.max > m_settings->yAxis.min) {
-        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
-        m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
+    if (!m_settings->yAxis.autoRange && m_settings->yAxis.max > m_settings->yAxis.min) {
+        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating,true);
+        m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(QwtScaleEngine::Floating,true);
 
-        const double step =
-            m_settings->yAxis.step > 0.0
-                ? m_settings->yAxis.step
-                : 0.0;
+        const double step = m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0;
 
-        m_plot->setAxisScale(
-            QwtPlot::yLeft,
-            m_settings->yAxis.min,
-            m_settings->yAxis.max,
-            step);
-        m_plot->setAxisScale(
-            QwtPlot::yRight,
-            m_settings->yAxis.min,
-            m_settings->yAxis.max,
-            step);
+        m_plot->setAxisScale(QwtPlot::yLeft,m_settings->yAxis.min, m_settings->yAxis.max,step);
+        m_plot->setAxisScale(QwtPlot::yRight,m_settings->yAxis.min,m_settings->yAxis.max,step);
     }
 
     m_plot->replot();
@@ -631,11 +607,7 @@ void FootprintWidget::updateX()
         return;
     }
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_settings->xAxis.min,
-        m_settings->xAxis.max,
-        m_settings->xAxis.step);
+    m_plot->setAxisScale(QwtPlot::xBottom, m_settings->xAxis.min,m_settings->xAxis.max,m_settings->xAxis.step);
     m_plot->replot();
 }
 
@@ -649,16 +621,8 @@ void FootprintWidget::updateY()
         return;
     }
 
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_settings->yAxis.min,
-        m_settings->yAxis.max,
-        m_settings->yAxis.step);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_settings->yAxis.min,
-        m_settings->yAxis.max,
-        m_settings->yAxis.step);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_settings->yAxis.min,m_settings->yAxis.max,m_settings->yAxis.step);
+    m_plot->setAxisScale(QwtPlot::yRight,m_settings->yAxis.min,m_settings->yAxis.max, m_settings->yAxis.step);
     m_plot->replot();
 }
 
@@ -667,10 +631,7 @@ void FootprintWidget::updateXScaleAxes()
     m_initialXMin = m_initialXMin_orig * m_current_factor;
     m_initialXMax = m_initialXMax_orig * m_current_factor;
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_initialXMin,
-        m_initialXMax);
+    m_plot->setAxisScale(QwtPlot::xBottom,m_initialXMin,m_initialXMax);
 
     m_plot->replot();
     updateAxesSettings();
@@ -681,14 +642,8 @@ void FootprintWidget::updateYScaleAxes()
     m_initialYMin = m_initialYMin_orig * m_current_factor;
     m_initialYMax = m_initialYMax_orig * m_current_factor;
 
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_initialYMin,
-        m_initialYMax);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_initialYMin,
-        m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_initialYMin,m_initialYMax);
+    m_plot->setAxisScale( QwtPlot::yRight,m_initialYMin,m_initialYMax);
 
     m_plot->replot();
     updateAxesSettings();
@@ -719,10 +674,9 @@ void FootprintWidget::slotDisplayProperties(int value)
     m_simple_browser->setVisible(value);
 }
 
-bool FootprintWidget::setData(
-    std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool FootprintWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
 {
-m_footprintData.clear();
+	m_footprintData.clear();
     minX = std::numeric_limits<double>::max();
     maxX = std::numeric_limits<double>::lowest();
     minY = std::numeric_limits<double>::max();
@@ -752,9 +706,7 @@ m_footprintData.clear();
         if (data.left > data.right || data.bottom > data.top)
             continue;
 
-        data.radius = std::max(
-            (data.right - data.left) * 0.5,
-            (data.top - data.bottom) * 0.5);
+        data.radius = std::max((data.right - data.left) * 0.5,(data.top - data.bottom) * 0.5);
         m_footprintData.append(data);
     }
 

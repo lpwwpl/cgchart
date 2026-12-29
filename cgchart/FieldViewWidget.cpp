@@ -25,9 +25,7 @@
 #endif
 
 // ArrowItem实现
-void ArrowItem::draw(QPainter* painter,
-    const QwtScaleMap& xMap, const QwtScaleMap& yMap,
-    const QRectF& canvasRect) const
+void ArrowItem::draw(QPainter* painter,const QwtScaleMap& xMap, const QwtScaleMap& yMap,const QRectF& canvasRect) const
 {
     Q_UNUSED(canvasRect);
 
@@ -121,8 +119,7 @@ FieldViewWidget::FieldViewWidget(QWidget* parent)
     connect(m_simple_browser, SIGNAL(signalYScaleAxes()), this, SLOT(updateYScaleAxes()));
     connect(m_simple_browser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(applyManualAxisRanges()));
     // 刻度字体属性改变后，刷新真正承载刻度数字的 QwtScaleWidget。
-    connect(m_simple_browser, &QwtPropertyBrowser::propertyChanged,
-            this, &FieldViewWidget::applyTickFonts);
+    connect(m_simple_browser, &QwtPropertyBrowser::propertyChanged, this, &FieldViewWidget::applyTickFonts);
     //m_simple_browser = new SimplePropertyBrowser(m_settings,m_plot,this);
     // 分割器
     m_splitter = new QSplitter(this);
@@ -213,8 +210,7 @@ void FieldViewWidget::setupFieldViewPlot()
     m_plot->canvas()->setContextMenuPolicy(Qt::CustomContextMenu);
 
     // 连接自定义上下文菜单
-    connect(m_plot->canvas(), &QWidget::customContextMenuRequested,
-        this, [this](const QPoint& pos) {
+    connect(m_plot->canvas(), &QWidget::customContextMenuRequested, this, [this](const QPoint& pos) {
             QMenu menu(this);
             QAction* resetAction = menu.addAction("重置视图");
             QAction* autoRangeAction = menu.addAction("自动调整范围");
@@ -435,10 +431,7 @@ void FieldViewWidget::drawFieldArrows()
         QPen arrowPen = getArrowPen(data.magnitude);
 
         // 创建自定义箭头项
-        ArrowItem* arrow = new ArrowItem(
-            data.xField, data.yField, data.angle,
-            arrowLength, arrowColor, arrowPen.widthF()
-        );
+        ArrowItem* arrow = new ArrowItem(data.xField, data.yField, data.angle,arrowLength, arrowColor, arrowPen.widthF());
 
         arrow->attach(m_plot);
         m_arrowItems.append(arrow);
@@ -694,8 +687,7 @@ void FieldViewWidget::applyManualAxisRanges()
         if (settings.autoRange || !(settings.max > settings.min)) return;
         // Floating 防止 Qwt 对手动设置的边界再次向外取整。
         m_plot->axisScaleEngine(axis)->setAttribute(QwtScaleEngine::Floating, true);
-        m_plot->setAxisScale(axis, settings.min, settings.max,
-                             settings.step > 0.0 ? settings.step : 0.0);
+        m_plot->setAxisScale(axis, settings.min, settings.max,settings.step > 0.0 ? settings.step : 0.0);
     };
     apply(QwtPlot::xBottom, m_settings->xAxis);
     apply(QwtPlot::yLeft, m_settings->yAxis);
@@ -704,21 +696,21 @@ void FieldViewWidget::applyManualAxisRanges()
 
 void FieldViewWidget::updateXScaleAxes()
 {
-    if (!m_settings->xAxis.autoRange) { applyManualAxisRanges(); return; }
-    double low = m_initialXMin_orig;
-    double high = m_initialXMax_orig;
-    if (!fieldData.isEmpty()) {
-        low = high = fieldData.first().xField;
-        for (const FieldData& d : fieldData) {
-            low = qMin(low, d.xField);
-            high = qMax(high, d.xField);
-        }
-        const double pad = qMax((high - low) * 0.1, 1.0);
-        low -= pad; high += pad;
-    }
-    m_plot->setAxisScale(QwtPlot::xBottom, low, high);
-    m_plot->replot();
-    updateAxesSettings();
+	if (!m_settings->xAxis.autoRange) { applyManualAxisRanges(); return; }
+	double low = m_initialXMin_orig;
+	double high = m_initialXMax_orig;
+	if (!fieldData.isEmpty()) {
+		low = high = fieldData.first().xField;
+		for (const FieldData& d : fieldData) {
+			low = qMin(low, d.xField);
+			high = qMax(high, d.xField);
+		}
+		const double pad = qMax((high - low) * 0.1, 1.0);
+		low -= pad; high += pad;
+	}
+	m_plot->setAxisScale(QwtPlot::xBottom, low, high);
+	m_plot->replot();
+	updateAxesSettings();
 }
 
 void FieldViewWidget::updateYScaleAxes()
@@ -776,13 +768,11 @@ void FieldViewWidget::slotDisplayProperties(int value)
 }
 
 
-bool FieldViewWidget::setData(
-    std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
+bool FieldViewWidget::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
 {
     Q_UNUSED(pChartData);
 
-    auto sourceData =
-        std::make_shared<odesSolverDataStruct::fieldMapChart>();
+    auto sourceData = std::make_shared<odesSolverDataStruct::fieldMapChart>();
     sourceData->chartName = "Uncalibrated Distortion";
     sourceData->xLabel = "X-Field";
     sourceData->yLabel = "Y-Field";
@@ -792,15 +782,11 @@ bool FieldViewWidget::setData(
         const double y = 42.426407 - row * 8.4852814;
         for (int col = 0; col < 11; ++col) {
             const double x = 42.426407 - col * 8.4852814;
-            const double magnitude =
-                0.003 * std::sqrt(x * x + y * y);
-            const double angle =
-                std::atan2(-y, -x);
+            const double magnitude = 0.003 * std::sqrt(x * x + y * y);
+            const double angle = std::atan2(-y, -x);
 
             odesSolverDataStruct::point2D start(x, y);
-            odesSolverDataStruct::point2D end(
-                x + magnitude * std::cos(angle),
-                y + magnitude * std::sin(angle));
+            odesSolverDataStruct::point2D end(x + magnitude * std::cos(angle), y + magnitude * std::sin(angle));
 
             sourceData->startPoint.push_back(start);
             sourceData->endPoint.push_back(end);
@@ -812,22 +798,17 @@ bool FieldViewWidget::setData(
 
     pChartData = sourceData;
 
-clearData();
+	clearData();
     maxMagnitude = std::numeric_limits<double>::lowest();
     minMagnitude = std::numeric_limits<double>::max();
 
-    const size_t count = std::max(
-        pChartData->point.size(),
-        pChartData->startPoint.size());
+    const size_t count = std::max(pChartData->point.size(), pChartData->startPoint.size());
 
     for (size_t i = 0; i < count; ++i) {
         FieldData data;
         data.index = static_cast<int>(i);
 
-        const odesSolverDataStruct::point2D start =
-            i < pChartData->startPoint.size()
-            ? pChartData->startPoint[i]
-            : pChartData->point[i];
+        const odesSolverDataStruct::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
 
         data.xField = start.x();
         data.yField = start.y();

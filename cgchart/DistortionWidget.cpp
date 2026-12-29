@@ -128,42 +128,19 @@ void DistortionGridWidget::applyManualAxisRanges()
 
     if (!m_settings->xAxis.autoRange &&
         m_settings->xAxis.max > m_settings->xAxis.min) {
-        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
-        m_plot->setAxisScale(
-            QwtPlot::xBottom,
-            m_settings->xAxis.min,
-            m_settings->xAxis.max,
-            m_settings->xAxis.step > 0.0
-                ? m_settings->xAxis.step
-                : 0.0);
+        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating,true);
+        m_plot->setAxisScale(QwtPlot::xBottom,m_settings->xAxis.min,m_settings->xAxis.max,m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
     }
 
     if (!m_settings->yAxis.autoRange &&
         m_settings->yAxis.max > m_settings->yAxis.min) {
-        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
-        m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(
-            QwtScaleEngine::Floating,
-            true);
+        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating,true);
+        m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(QwtScaleEngine::Floating,true);
 
-        const double step =
-            m_settings->yAxis.step > 0.0
-                ? m_settings->yAxis.step
-                : 0.0;
+        const double step = m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0;
 
-        m_plot->setAxisScale(
-            QwtPlot::yLeft,
-            m_settings->yAxis.min,
-            m_settings->yAxis.max,
-            step);
-        m_plot->setAxisScale(
-            QwtPlot::yRight,
-            m_settings->yAxis.min,
-            m_settings->yAxis.max,
-            step);
+        m_plot->setAxisScale(QwtPlot::yLeft, m_settings->yAxis.min, m_settings->yAxis.max,step);
+        m_plot->setAxisScale(QwtPlot::yRight, m_settings->yAxis.min, m_settings->yAxis.max, step);
     }
 
     m_plot->replot();
@@ -179,11 +156,7 @@ void DistortionGridWidget::updateX()
         return;
     }
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_settings->xAxis.min,
-        m_settings->xAxis.max,
-        m_settings->xAxis.step);
+    m_plot->setAxisScale(QwtPlot::xBottom,m_settings->xAxis.min,m_settings->xAxis.max,m_settings->xAxis.step);
     m_plot->replot();
 }
 
@@ -197,16 +170,8 @@ void DistortionGridWidget::updateY()
         return;
     }
 
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_settings->yAxis.min,
-        m_settings->yAxis.max,
-        m_settings->yAxis.step);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_settings->yAxis.min,
-        m_settings->yAxis.max,
-        m_settings->yAxis.step);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_settings->yAxis.min,m_settings->yAxis.max,m_settings->yAxis.step);
+    m_plot->setAxisScale(QwtPlot::yRight,m_settings->yAxis.min,m_settings->yAxis.max,m_settings->yAxis.step);
     m_plot->replot();
 }
 
@@ -215,10 +180,7 @@ void DistortionGridWidget::updateXScaleAxes()
     m_initialXMin = m_initialXMin_orig * m_current_factor;
     m_initialXMax = m_initialXMax_orig * m_current_factor;
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_initialXMin,
-        m_initialXMax);
+    m_plot->setAxisScale(QwtPlot::xBottom,m_initialXMin,m_initialXMax);
 
     m_plot->replot();
     updateAxesSettings();
@@ -228,14 +190,8 @@ void DistortionGridWidget::updateYScaleAxes()
     m_initialYMin = m_initialYMin_orig * m_current_factor;
     m_initialYMax = m_initialYMax_orig * m_current_factor;
 
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_initialYMin,
-        m_initialYMax);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_initialYMin,
-        m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_initialYMin,m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::yRight,m_initialYMin,m_initialYMax);
 
     m_plot->replot();
     updateAxesSettings();
@@ -536,8 +492,7 @@ void DistortionGridWidget::plotDistortedGrid(int& index)
         line.m_style.lineStyle = Qt::SolidLine;
         //line.m_style.lineStyle = circleCurve->style();
         line.label = curve->title().text();
-        line.curve->setTitle(QString("Line %1%2").arg(line.index)
-            .arg(line.label.isEmpty() ? "" : ": " + line.label));
+        line.curve->setTitle(QString("Line %1%2").arg(line.index).arg(line.label.isEmpty() ? "" : ": " + line.label));
         m_settings->m_lines[index++] = line;
     }
 
@@ -578,8 +533,7 @@ void DistortionGridWidget::plotDistortedGrid(int& index)
         line.m_style.lineStyle = Qt::SolidLine;
         //line.m_style.lineStyle = circleCurve->style();
         line.label = curve->title().text();
-        line.curve->setTitle(QString("Line %1%2").arg(line.index)
-            .arg(line.label.isEmpty() ? "" : ": " + line.label));
+        line.curve->setTitle(QString("Line %1%2").arg(line.index).arg(line.label.isEmpty() ? "" : ": " + line.label));
         m_settings->m_lines[index++] = line;
     }
 
@@ -692,18 +646,9 @@ void DistortionGridWidget::autoScaleAxes()
     m_initialYMin = m_initialYMin_orig;
     m_initialYMax = m_initialYMax_orig;
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_initialXMin,
-        m_initialXMax);
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_initialYMin,
-        m_initialYMax);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_initialYMin,
-        m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::xBottom,m_initialXMin,m_initialXMax);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_initialYMin,m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::yRight,m_initialYMin,m_initialYMax);
 
     m_current_factor = 1.0;
     m_plot->replot();
@@ -769,19 +714,16 @@ void DistortionGridWidget::slotDisplayProperties(int value)
 {
     m_simple_browser->setVisible(value);
 }
-bool DistortionGridWidget::setData(
-    std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool DistortionGridWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
 {
-const auto& relLine = pChartData->chartLineList[0];
+	const auto& relLine = pChartData->chartLineList[0];
     const auto& paraxLine = pChartData->chartLineList[1];
     const auto& realLine = pChartData->chartLineList[2];
     const auto& distLine = pChartData->chartLineList[3];
     if (!relLine || !paraxLine || !realLine || !distLine)
         return false;
 
-    const size_t count = std::min(
-        std::min(relLine->pointList.size(), paraxLine->pointList.size()),
-        std::min(realLine->pointList.size(), distLine->pointList.size()));
+    const size_t count = std::min(std::min(relLine->pointList.size(), paraxLine->pointList.size()),std::min(realLine->pointList.size(), distLine->pointList.size()));
     if (count == 0)
         return false;
 
