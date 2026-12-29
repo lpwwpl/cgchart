@@ -1146,10 +1146,11 @@ namespace
     {
         const QString key = name.trimmed();
         static const QMap<QString, odesSolverDataStruct::RGBColor> colors = {
-            { "RGBOrange", odesSolverDataStruct::RGBColor(1.0, 0.5, 0.0, "RGBOrange") },
+            { "RGBRed", odesSolverDataStruct::RGBColor(1.0, 0.0, 0.0, "RGBRed") },
+            { "RGBOrange", odesSolverDataStruct::RGBColor(1.0, 165.0 / 255.0, 0.0, "RGBOrange") },
             { "RGBYellow", odesSolverDataStruct::RGBColor(1.0, 1.0, 0.0, "RGBYellow") },
             { "RGBGreen", odesSolverDataStruct::RGBColor(0.0, 1.0, 0.0, "RGBGreen") },
-            { "RGBBlue", odesSolverDataStruct::RGBColor(0.0, 0.3, 1.0, "RGBBlue") },
+            { "RGBBlue", odesSolverDataStruct::RGBColor(0.0, 0.0, 1.0, "RGBBlue") },
             { "RGBCyan", odesSolverDataStruct::RGBColor(0.0, 1.0, 1.0, "RGBCyan") },
             { "RGBViolet", odesSolverDataStruct::RGBColor(0.5, 0.0, 1.0, "RGBViolet") }
         };
@@ -1843,14 +1844,16 @@ bool MainWindow::loadThirdAberrationFromFile(
     const QString& filename,
     std::shared_ptr<odesSolverDataStruct::aberrThirdChart>& out)
 {
-    std::ifstream file(filename.toStdString());
-    if (!file.is_open()) {
+    // 用 QFile 打开，支持中文路径
+    QFile file(filename);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         return false;
     }
 
     out = std::make_shared<odesSolverDataStruct::aberrThirdChart>();
     std::string line;
-    while (std::getline(file, line)) {
+    while (!file.atEnd()) {
+        line = file.readLine().trimmed().toStdString();
         if (line.empty() || line[0] == '#') continue;
 
         std::istringstream iss(line);

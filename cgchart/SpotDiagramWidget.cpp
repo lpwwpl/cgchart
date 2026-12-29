@@ -48,7 +48,7 @@ SpotDiagramPlotter::SpotDiagramPlotter(QWidget* parent)
     connect(m_toolbar_plot, SIGNAL(signalZoomIn()), this, SLOT(zoomIn()));
     connect(m_toolbar_plot, SIGNAL(signalZoomOut()), this, SLOT(zoomOut()));
     connect(m_toolbar_plot, SIGNAL(signalDisplayProperties(int)), this, SLOT(slotDisplayProperties(int)));
-    connect(m_simple_browser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(updateLabelsForCurrentView()));
+    connect(m_simple_browser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(applyManualAxisRanges()));
     connect(m_simple_browser, SIGNAL(signalXScaleAxes()), this, SLOT(updateXScaleAxes()));
     connect(m_simple_browser, SIGNAL(signalYScaleAxes()), this, SLOT(updateYScaleAxes()));
     // 分割器
@@ -772,6 +772,35 @@ void SpotDiagramPlotter::updateYScaleAxes()
     m_plot->replot();
     updateAxesSettings();
 }
+void SpotDiagramPlotter::applyManualAxisRanges()
+{
+    if (!m_plot || !m_settings) return;
+
+    if (!m_settings->xAxis.autoRange)
+    {
+        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating, true);
+        m_plot->setAxisScale(QwtPlot::xBottom,
+            m_settings->xAxis.min, m_settings->xAxis.max,
+            m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
+    }
+
+    if (!m_settings->yAxis.autoRange)
+    {
+        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating, true);
+        m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(QwtScaleEngine::Floating, true);
+        m_plot->setAxisScale(QwtPlot::yLeft,
+            m_settings->yAxis.min, m_settings->yAxis.max,
+            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+        m_plot->setAxisScale(QwtPlot::yRight,
+            m_settings->yAxis.min, m_settings->yAxis.max,
+            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+    }
+
+    updateTickLabelPositions();
+    updateAxisTicks();
+    m_plot->replot();
+}
+
 void SpotDiagramPlotter::updateLabelsForCurrentView()
 {
     // 更新标签位置

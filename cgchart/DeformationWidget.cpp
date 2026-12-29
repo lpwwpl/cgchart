@@ -2,7 +2,6 @@
 #include <QFile>
 #include <QTextStream>
 #include <QMessageBox>
-#include <fstream>
 #include <sstream>
 #include <iostream>
 #include <cmath>
@@ -21,13 +20,15 @@
 // ==================== DataLoader 实现 ====================
 std::vector<NodeData> DataLoader::load(const std::string& filename) {
     std::vector<NodeData> nodes;
-    std::ifstream file(filename);
-    if (!file.is_open()) {
+    // filename 为 UTF-8 编码，用 QFile 打开以支持中文路径
+    QFile file(QString::fromStdString(filename));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         std::cerr << "Error: cannot open file " << filename << std::endl;
         return nodes;
     }
     std::string line;
-    while (std::getline(file, line)) {
+    while (!file.atEnd()) {
+        line = file.readLine().trimmed().toStdString();
         if (line.empty()) continue;
         std::istringstream iss(line);
         NodeData nd;
@@ -771,29 +772,40 @@ void MultiDeformationViewer::updateX()
 {
     if (m_currentPlotIndex < 0 || m_currentPlotIndex >= m_plotInfos.size())return;
     PlotInfo* info = m_plotInfos[m_currentPlotIndex];
-    if (!info)return;
+    if (!info || !info->plot || !info->settings)return;
 
-    info->settings->xAxis.min = info->plot->axisScaleDiv(QwtPlot::xBottom).lowerBound();
-    info->settings->xAxis.max = info->plot->axisScaleDiv(QwtPlot::xBottom).upperBound();
-    QwtScaleDiv temp = info->plot->axisScaleDiv(QwtPlot::xBottom);
-    QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    info->settings->xAxis.step = ticks[1] - ticks[0];
+    const auto& axis = info->settings->xAxis;
+    if (!axis.autoRange)
+    {
+        // QwtPropertyBrowser 已经把用户输入的 min/max/step 写入 settings。
+        // 不能再从旧的 axisScaleDiv 反算 step，否则会把新 step 覆盖掉。
+        info->plot->setAxisScale(QwtPlot::xBottom, axis.min, axis.max, axis.step);
+        info->plot->replot();
+    }
 
-    m_propertyBrowser->applyXAxisSettings();
+    // 与 AberrationWidget 保持一致：轴刷新后同步属性浏览器内部显示，
+    // 否则属性浏览器仍保留旧的刻度设置，下一次信号会把新 step 覆盖掉。
+    if (m_propertyBrowser)
+        m_propertyBrowser->applyXAxisSettings();
 }
 //当前的info->plot,根据当前范围更新
 void MultiDeformationViewer::updateY()
 {
     if (m_currentPlotIndex < 0 || m_currentPlotIndex >= m_plotInfos.size())return;
     PlotInfo* info = m_plotInfos[m_currentPlotIndex];
-    if (!info)return;
-    info->settings->yAxis.min = info->plot->axisScaleDiv(QwtPlot::yLeft).lowerBound();
-    info->settings->yAxis.max = info->plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
-    QwtScaleDiv temp = info->plot->axisScaleDiv(QwtPlot::yLeft);
-    QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    info->settings->yAxis.step = ticks[1] - ticks[0];
+    if (!info || !info->plot || !info->settings)return;
 
-    m_propertyBrowser->applyYAxisSettings();
+    const auto& axis = info->settings->yAxis;
+    if (!axis.autoRange)
+    {
+        // 同 X 轴：直接应用属性浏览器已经更新后的 Y 轴 step。
+        info->plot->setAxisScale(QwtPlot::yLeft, axis.min, axis.max, axis.step);
+        info->plot->replot();
+    }
+
+    // 与 AberrationWidget 保持一致，同步属性浏览器内部的 Y 轴显示设置。
+    if (m_propertyBrowser)
+        m_propertyBrowser->applyYAxisSettings();
 }
 void MultiDeformationViewer::updateLegend()
 {
@@ -816,11 +828,20 @@ void MultiDeformationViewer::onPlotSelected(int index)
     {
         // 创建属性浏览器，绑定当前图表的 settings 和控件
         m_propertyBrowser = new QwtPropertyBrowser(info->settings,info->plot,info->grid,info->legend, this);
-        connect(m_propertyBrowser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(updateXY()));
+        // 使用强类型连接，确保属性浏览器修改 X/Y 的 min/max/step 后
+        // signalUpdateScaleDiv 能可靠进入当前图表的轴刷新逻辑。
+        connect(m_propertyBrowser, &QwtPropertyBrowser::signalUpdateScaleDiv,
+                this, &MultiDeformationViewer::updateXY);
         connect(m_propertyBrowser, SIGNAL(signalYScaleAxes()), this, SLOT(updateAutoScaleY()));
         connect(m_propertyBrowser, SIGNAL(signalXScaleAxes()), this, SLOT(updateAutoScaleX()));
         connect(m_propertyBrowser, SIGNAL(signalUpdateLegend()), this, SLOT(updateLegend()));
-        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged, this, &MultiDeformationViewer::onPropertyChanged);
+        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged,
+                this, [this]() {
+                    onPropertyChanged();
+                    // QwtPropertyBrowser 在处理属性后才发出 propertyChanged。
+                    // 再刷新一次，确保刚设置的 X/Y step 最终落到 Qwt 轴上。
+                    updateXY();
+                });
         m_controlLayout->addWidget(m_propertyBrowser);
 
         m_propertyBrowser->m_browser->removeProperty(m_propertyBrowser->group_curve);

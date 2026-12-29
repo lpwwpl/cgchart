@@ -79,6 +79,7 @@ void MTFViewer::setupUI()
     m_simple_browser = new QwtPropertyBrowser(m_settings, m_plot,m_grid, m_toolBar_plot->m_legend, this);
     connect(m_simple_browser, SIGNAL(signalXScaleAxes()), this, SLOT(updateXScaleAxes()));
     connect(m_simple_browser, SIGNAL(signalYScaleAxes()), this, SLOT(updateYScaleAxes()));
+    connect(m_simple_browser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(updateAxesSettings()));
     //m_simple_browser = new SimplePropertyBrowser(m_settings,m_plot,this);
     // 分割器
     m_splitter = new QSplitter(this);
@@ -584,16 +585,39 @@ void MTFViewer::updateYScaleAxes()
 }
 void MTFViewer::updateAxesSettings()
 {
-    m_settings->xAxis.min = m_plot->axisScaleDiv(QwtPlot::xBottom).lowerBound();
-    m_settings->xAxis.max = m_plot->axisScaleDiv(QwtPlot::xBottom).upperBound();
-    m_settings->yAxis.min = m_plot->axisScaleDiv(QwtPlot::yLeft).lowerBound();
-    m_settings->yAxis.max = m_plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
-    QwtScaleDiv temp = m_plot->axisScaleDiv(QwtPlot::xBottom);
-    QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    m_settings->xAxis.step = ticks[1] - ticks[0];
-    temp = m_plot->axisScaleDiv(QwtPlot::yLeft);
-    ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    m_settings->yAxis.step = ticks[1] - ticks[0];
+    if (!m_settings->xAxis.autoRange)
+    {
+        m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating, true);
+        m_plot->setAxisScale(QwtPlot::xBottom, m_settings->xAxis.min, m_settings->xAxis.max,
+            m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
+    }
+    else
+    {
+        const QwtScaleDiv div = m_plot->axisScaleDiv(QwtPlot::xBottom);
+        m_settings->xAxis.min = div.lowerBound();
+        m_settings->xAxis.max = div.upperBound();
+        const QList<double> ticks = div.ticks(QwtScaleDiv::MajorTick);
+        if (ticks.size() >= 2) m_settings->xAxis.step = std::abs(ticks[1] - ticks[0]);
+    }
+
+    if (!m_settings->yAxis.autoRange)
+    {
+        m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating, true);
+        m_plot->setAxisScale(QwtPlot::yLeft, m_settings->yAxis.min, m_settings->yAxis.max,
+            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+        m_plot->setAxisScale(QwtPlot::yRight, m_settings->yAxis.min, m_settings->yAxis.max,
+            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+    }
+    else
+    {
+        const QwtScaleDiv div = m_plot->axisScaleDiv(QwtPlot::yLeft);
+        m_settings->yAxis.min = div.lowerBound();
+        m_settings->yAxis.max = div.upperBound();
+        const QList<double> ticks = div.ticks(QwtScaleDiv::MajorTick);
+        if (ticks.size() >= 2) m_settings->yAxis.step = std::abs(ticks[1] - ticks[0]);
+    }
+
+    m_plot->replot();
 
     m_simple_browser->blockSignals(true);
     m_simple_browser->applyXAxisSettings();

@@ -171,6 +171,7 @@ public Q_SLOTS:
     void onZoomed();
     // 根据当前Y轴位置更新标签
     void updateLabelsForCurrentView();
+    void applyManualAxisRanges();
     void updateXScaleAxes();
     void updateYScaleAxes();
     void updateAxesSettings(); 

@@ -1,3 +1,4 @@
+#include <QSignalBlocker>
 #include "AberrationWidget.h"
 #include <QFile>
 #include <QTextStream>
@@ -103,7 +104,22 @@ void AberrationWidget::syncSettingsToPlot(PlotInfo* curInfo,PlotInfo* info)
     QwtPlotGrid* grid = info->grid;
     QwtLegend* legend = info->legend;    
 
+    // 保留目标图表自己的曲线、标题和初始范围
+    const auto ownLines = info->settings->m_lines;
+    const QString ownTitle = info->settings->title;
+    const double xMin = info->m_initialXMin;
+    const double xMax = info->m_initialXMax;
+    const double yMin = info->m_initialYMin;
+    const double yMax = info->m_initialYMax;
+
     *info = *curInfo;
+
+    info->settings->m_lines = ownLines;
+    info->settings->title = ownTitle;
+    info->m_initialXMin = xMin;
+    info->m_initialXMax = xMax;
+    info->m_initialYMin = yMin;
+    info->m_initialYMax = yMax;
 
     //target settings
     PlotSettings* settings = info->settings;
@@ -373,49 +389,78 @@ void AberrationWidget::updateY()
     m_propertyBrowser->applyYAxisSettings();
 }
 //pan,zoom对应的函数
-void AberrationWidget::updateAxesSettings_noparam()
+void AberrationWidget::onPlotViewChanged(
+    QwtPlot* plot)
 {
-    if (m_currentPlotIndex < 0 || m_currentPlotIndex >= m_plotInfos.size())return;
-    PlotInfo* info = m_plotInfos[m_currentPlotIndex];
-    if (!info)return;
-    
-    updateAxesSettings(info->plot,*info);
-    m_propertyBrowser->applyYAxisSettings();
-    m_propertyBrowser->applyXAxisSettings();
-    if (m_applyToAllCheckBox && m_applyToAllCheckBox->isChecked())
-    {
-        // 应用到所有图表
-        applyAllSettingsToAllPlots();
+    PlotInfo* source = nullptr;
+    for (PlotInfo* info : m_plotInfos) {
+        if (info->plot == plot) {
+            source = info;
+            break;
+        }
+    }
+    if (!source) {
+        return;
+    }
+
+    // 手动平移/缩放后关闭自动范围，否则会被重置回初始视图
+    updateAxesSettings(source->plot, *source);
+
+    if (m_applyToAllCheckBox &&
+        m_applyToAllCheckBox->isChecked()) {
+        for (PlotInfo* info : m_plotInfos) {
+            if (info == source) {
+                continue;
+            }
+            info->settings->xAxis.autoRange = false;
+            info->settings->xAxis.min = source->settings->xAxis.min;
+            info->settings->xAxis.max = source->settings->xAxis.max;
+            info->settings->xAxis.step = source->settings->xAxis.step;
+            info->settings->yAxis.autoRange = false;
+            info->settings->yAxis.min = source->settings->yAxis.min;
+            info->settings->yAxis.max = source->settings->yAxis.max;
+            info->settings->yAxis.step = source->settings->yAxis.step;
+
+            info->plot->setAxisScale(QwtPlot::xBottom,
+                info->settings->xAxis.min,
+                info->settings->xAxis.max,
+                info->settings->xAxis.step);
+            info->plot->setAxisScale(QwtPlot::yLeft,
+                info->settings->yAxis.min,
+                info->settings->yAxis.max,
+                info->settings->yAxis.step);
+            info->plot->replot();
+        }
+    }
+
+    // 刷新属性面板，期间屏蔽信号，避免反向覆盖各图表
+    if (m_propertyBrowser) {
+        const QSignalBlocker blocker(m_propertyBrowser);
+        m_propertyBrowser->applyXAxisSettings();
+        m_propertyBrowser->applyYAxisSettings();
     }
 }
-//根据info和plot更新xy
-void AberrationWidget::updateAxesSettings(QwtPlot* plot, PlotInfo& info)
+//读取plot当前范围，写入settings
+void AberrationWidget::updateAxesSettings(
+    QwtPlot* plot,
+    PlotInfo& info)
 {
-    if (!info.settings->xAxis.autoRange)
-    {
-        info.settings->xAxis.min = plot->axisScaleDiv(QwtPlot::xBottom).lowerBound();
-        info.settings->xAxis.max = plot->axisScaleDiv(QwtPlot::xBottom).upperBound();
-        QwtScaleDiv temp = plot->axisScaleDiv(QwtPlot::xBottom);
-        QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-        info.settings->xAxis.step = ticks[1] - ticks[0];
+    const QwtScaleDiv xDiv = plot->axisScaleDiv(QwtPlot::xBottom);
+    const QList<double> xTicks = xDiv.ticks(QwtScaleDiv::MajorTick);
+    info.settings->xAxis.autoRange = false;
+    info.settings->xAxis.min = xDiv.lowerBound();
+    info.settings->xAxis.max = xDiv.upperBound();
+    if (xTicks.size() > 1) {
+        info.settings->xAxis.step = xTicks[1] - xTicks[0];
     }
-    else
-    {
-        plot->setAxisScale(QwtPlot::xBottom, info.m_initialXMin, info.m_initialXMax);
-        plot->replot();
-    }
-    if (!info.settings->yAxis.autoRange)
-    {
-        info.settings->yAxis.min = plot->axisScaleDiv(QwtPlot::yLeft).lowerBound();
-        info.settings->yAxis.max = plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
-        QwtScaleDiv temp = plot->axisScaleDiv(QwtPlot::yLeft);
-        QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-        info.settings->yAxis.step = ticks[1] - ticks[0];
-    }
-    else
-    {
-        plot->setAxisScale(QwtPlot::yLeft, info.m_initialYMin, info.m_initialYMax);
-        plot->replot();
+
+    const QwtScaleDiv yDiv = plot->axisScaleDiv(QwtPlot::yLeft);
+    const QList<double> yTicks = yDiv.ticks(QwtScaleDiv::MajorTick);
+    info.settings->yAxis.autoRange = false;
+    info.settings->yAxis.min = yDiv.lowerBound();
+    info.settings->yAxis.max = yDiv.upperBound();
+    if (yTicks.size() > 1) {
+        info.settings->yAxis.step = yTicks[1] - yTicks[0];
     }
 }
 void AberrationWidget::applyAllSettingsToAllPlots()
@@ -437,10 +482,11 @@ void AberrationWidget::applyAllSettingsToAllPlots()
         {
             const MTFLine& srcLine = cur_info->settings->m_lines[j];
             MTFLine& dstLine = info->settings->m_lines[j];
+            // “应用到所有图表”时，完整复制当前曲线样式，包括线色和点色。
+            // 目标曲线对象本身仍保留在 dstLine.curve 中，只同步样式数据。
             dstLine.m_style = srcLine.m_style;
             dstLine.setPointFillValue();
             // 应用样式到实际曲线
-            QwtPlotCurve* curve = info->curves[j];
             updateCurveStyle(info->plot,dstLine);
         }
     }
@@ -766,7 +812,7 @@ bool AberrationWidget::loadDataFromFile(const QString& filename)
                 current_line.m_style.lineWidth = 2;
                 current_line.m_style.pointWidth = 1;
                 current_line.m_style.pointSize = 5;
-                current_line.m_style.lineStyle = Qt::DotLine;
+                current_line.m_style.lineStyle = Qt::SolidLine;
                 current_line.m_style.pointStyle = QwtSymbol::Ellipse;
                 current_line.m_style.fillPointStyle = eFillEllipse;
                 current_line.curve = curve;
@@ -888,8 +934,13 @@ void AberrationWidget::setupPlotInteractions(QwtPlot* plot)
     magnifier->setZoomOutKey(Qt::Key_Minus, Qt::ControlModifier);
     magnifier->setEnabled(true);
 
-    connect(panner, &MyPlotPanner::panFinished, this, &AberrationWidget::updateAxesSettings_noparam);
-    connect(magnifier, &MyPlotMagnifier::zoomed, this, &AberrationWidget::updateAxesSettings_noparam);
+    // 传入实际被操作的图表，而不是下拉框当前选中的图表
+    connect(panner, &MyPlotPanner::panFinished, this, [this, plot]() {
+        onPlotViewChanged(plot);
+    });
+    connect(magnifier, &MyPlotMagnifier::zoomed, this, [this, plot]() {
+        onPlotViewChanged(plot);
+    });
 
     // 3. 右键菜单用于重置视图（可选功能）
     plot->canvas()->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -943,6 +994,11 @@ void AberrationWidget::onLegendClicked(const QVariant& itemInfo)
 
 QColor AberrationWidget::getColorFromString(const QString& colorStr)
 {
+    // setData 传入的是 "#rrggbb" 格式
+    if (colorStr.startsWith('#')) {
+        return QColor(colorStr);
+    }
+
     if (colorStr == "RGBOrange") return QColor(255, 165, 0);
     else if (colorStr == "RGBYellow") return QColor(255, 255, 0);
     else if (colorStr == "RGBGreen") return QColor(0, 255, 0);
@@ -1099,7 +1155,7 @@ dataList.clear();
                 current_line.m_style.lineWidth = 2;
                 current_line.m_style.pointWidth = 1;
                 current_line.m_style.pointSize = 5;
-                current_line.m_style.lineStyle = Qt::DotLine;
+                current_line.m_style.lineStyle = Qt::SolidLine;
                 current_line.m_style.pointStyle = QwtSymbol::Ellipse;
                 current_line.m_style.fillPointStyle = eFillEllipse;
                 current_line.curve = curve;

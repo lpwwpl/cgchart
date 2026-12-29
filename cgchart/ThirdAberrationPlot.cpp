@@ -3,10 +3,10 @@
 #include <qwt_column_symbol.h>
 #include <qwt_plot_grid.h>
 #include <qwt_scale_draw.h>
-#include <fstream>
 #include <sstream>
 #include <algorithm>
 #include <qwt_text.h>
+#include <QFile>
 #include <QPen>
 #include <QSplitter>
 #include <QVBoxLayout>
@@ -152,15 +152,19 @@ void ThirdAberrationPlot::clearPlot()
 
 bool ThirdAberrationPlot::parseFile(const QString& fileName)
 {
-    std::ifstream file(fileName.toStdString());
-    if (!file.is_open()) return false;
+    // 用 QFile 打开，支持中文路径
+    QFile file(fileName);
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        return false;
+    }
 
     std::string line;
     std::vector<int> surfIdxList;
     std::vector<std::vector<double>> surfValsList;
     std::vector<double> sumValues;  // 存储SUM行的9个数值
     int idx=0;
-    while (std::getline(file, line)) {
+    while (!file.atEnd()) {
+        line = file.readLine().trimmed().toStdString();
         if (line.empty() || line[0] == '#') continue;
 
         // 检测SUM行（文件中为大写"SUM"）
@@ -464,8 +468,7 @@ void ThirdAberrationPlot::slotUpdateItemStyle(int index)
     m_plot->replot();
 }
 
-bool ThirdAberrationPlot::setData(
-    std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData)
+bool ThirdAberrationPlot::setData(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData)
 {
     if (!pChartData || pChartData->pAberrThirdChart.empty())
         return false;

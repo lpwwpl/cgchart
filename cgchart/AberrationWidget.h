@@ -74,7 +74,7 @@ public slots:
     void updateYScaleAxes(QwtPlot* plot, PlotInfo&);
     void updateXScaleAxes(QwtPlot* plot, PlotInfo&);
     void updateAxesSettings(QwtPlot* plot, PlotInfo&);
-    void updateAxesSettings_noparam();
+    void onPlotViewChanged(QwtPlot* plot);
 
     void updateLegend();
     void updateAutoScaleX();
