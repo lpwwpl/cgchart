@@ -55,12 +55,9 @@ SpotDiagramPlotter::SpotDiagramPlotter(QWidget* parent)
     connect(m_toolbar_plot, SIGNAL(signalZoomIn()), this, SLOT(zoomIn()));
     connect(m_toolbar_plot, SIGNAL(signalZoomOut()), this, SLOT(zoomOut()));
     connect(m_toolbar_plot, SIGNAL(signalDisplayProperties(int)), this, SLOT(slotDisplayProperties(int)));
-    connect(m_simple_browser, &SimplePropertyBrowser::signalUpdateScaleDiv,
-        this, &SpotDiagramPlotter::applyManualAxisRanges);
-    connect(m_simple_browser, &SimplePropertyBrowser::signalXScaleAxes,
-        this, &SpotDiagramPlotter::updateXScaleAxes);
-    connect(m_simple_browser, &SimplePropertyBrowser::signalYScaleAxes,
-        this, &SpotDiagramPlotter::updateYScaleAxes);
+    connect(m_simple_browser, &SimplePropertyBrowser::signalUpdateScaleDiv,this, &SpotDiagramPlotter::applyManualAxisRanges);
+    connect(m_simple_browser, &SimplePropertyBrowser::signalXScaleAxes,this, &SpotDiagramPlotter::updateXScaleAxes);
+    connect(m_simple_browser, &SimplePropertyBrowser::signalYScaleAxes,this, &SpotDiagramPlotter::updateYScaleAxes);
     // 分割器
     m_splitter = new QSplitter(this);
     m_splitter->addWidget(m_toolbar_plot);
@@ -243,8 +240,7 @@ void SpotDiagramPlotter::setupPlot()
     m_grid->setPen(QPen(Qt::gray, 0, Qt::DotLine));
 
     // 添加缩放功能 - 右键拖拽矩形放大
-    m_zoomer = new QwtPlotZoomer(QwtPlot::xBottom, QwtPlot::yLeft,
-        m_plot->canvas());
+    m_zoomer = new QwtPlotZoomer(QwtPlot::xBottom, QwtPlot::yLeft,m_plot->canvas());
     m_zoomer->setRubberBandPen(QPen(Qt::darkBlue, 2, Qt::SolidLine));
     m_zoomer->setTrackerPen(QPen(Qt::darkBlue));
     m_zoomer->setRubberBand(QwtPicker::RectRubberBand);
@@ -292,8 +288,7 @@ void SpotDiagramPlotter::setupPlot()
     m_plot->setAutoReplot(true);
 
     m_plot->canvas()->setContextMenuPolicy(Qt::CustomContextMenu);
-    connect(m_plot->canvas(), &QWidget::customContextMenuRequested,
-        this, &SpotDiagramPlotter::showContextMenu);
+    connect(m_plot->canvas(), &QWidget::customContextMenuRequested,this, &SpotDiagramPlotter::showContextMenu);
     // 安装事件过滤器
     m_plot->canvas()->installEventFilter(this);
 }
@@ -520,10 +515,7 @@ void SpotDiagramPlotter::addSpotDataToPlot(const QVector<SpotData>& data, double
         // 设置颜色和样式
         QColor color = m_colorMap.value(colorName, Qt::black);
         curve->setPen(QPen(color, 0, Qt::NoPen)); // 无连线
-        curve->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,
-            QBrush(color),
-            QPen(color, 1),
-            QSize(4, 4)));
+        curve->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,QBrush(color),QPen(color, 1),QSize(4, 4)));
 
         // 附加到图表
         curve->attach(m_plot);
@@ -832,26 +824,18 @@ void SpotDiagramPlotter::applyManualAxisRanges()
 {
     if (!m_plot || !m_settings) return;
 
-    if (!m_settings->xAxis.autoRange &&
-        m_settings->xAxis.max > m_settings->xAxis.min)
+    if (!m_settings->xAxis.autoRange && m_settings->xAxis.max > m_settings->xAxis.min)
     {
         m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating, true);
-        m_plot->setAxisScale(QwtPlot::xBottom,
-            m_settings->xAxis.min, m_settings->xAxis.max,
-            m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
+        m_plot->setAxisScale(QwtPlot::xBottom,m_settings->xAxis.min, m_settings->xAxis.max,m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
     }
 
-    if (!m_settings->yAxis.autoRange &&
-        m_settings->yAxis.max > m_settings->yAxis.min)
+    if (!m_settings->yAxis.autoRange && m_settings->yAxis.max > m_settings->yAxis.min)
     {
         m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating, true);
         m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(QwtScaleEngine::Floating, true);
-        m_plot->setAxisScale(QwtPlot::yLeft,
-            m_settings->yAxis.min, m_settings->yAxis.max,
-            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
-        m_plot->setAxisScale(QwtPlot::yRight,
-            m_settings->yAxis.min, m_settings->yAxis.max,
-            m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+        m_plot->setAxisScale(QwtPlot::yLeft,m_settings->yAxis.min, m_settings->yAxis.max,m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
+        m_plot->setAxisScale(QwtPlot::yRight,m_settings->yAxis.min, m_settings->yAxis.max,m_settings->yAxis.step > 0.0 ? m_settings->yAxis.step : 0.0);
     }
 
     updateTickLabelPositions();

@@ -12,8 +12,7 @@
 #include <QVBoxLayout>
 #include "DataStruct.h"
 
-ThirdAberrationPlot::ThirdAberrationPlot(QWidget* parent)
-    : QWidget(parent), m_multiBarChart(nullptr)
+ThirdAberrationPlot::ThirdAberrationPlot(QWidget* parent) : QWidget(parent), m_multiBarChart(nullptr)
 {
     setupPlot();
 }

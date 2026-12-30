@@ -19,15 +19,12 @@
 #include "StringEditorFactory.h"
 
 QwtPropertyBrowser::QwtPropertyBrowser(PlotSettings* settings, QwtPlot* plot, QwtPlotGrid* grid, QwtLegend* legend, QWidget* parent)
-    : QWidget(parent)
-    , m_plot(plot),m_grid(grid),m_legend(legend), m_settings(settings)
+    : QWidget(parent), m_plot(plot),m_grid(grid),m_legend(legend), m_settings(settings)
    /* , m_currentCurve(nullptr)*/
 {
     m_manager = new QtVariantPropertyManager(this);
-    connect(m_manager, SIGNAL(valueChanged(QtProperty* ,const QVariant&)),
-        this, SLOT(onValueChanged(QtProperty* ,const QVariant&)));
-
-
+    connect(m_manager, SIGNAL(valueChanged(QtProperty* ,const QVariant&)), this, SLOT(onValueChanged(QtProperty* ,const QVariant&)));
+	
     m_browser = new QtTreePropertyBrowser(this);
     m_browser->setPropertiesWithoutValueMarked(false);
 
@@ -36,8 +33,7 @@ QwtPropertyBrowser::QwtPropertyBrowser(PlotSettings* settings, QwtPlot* plot, Qw
     m_browser->setFactoryForManager(m_manager, variantFactory);
 
     m_stringManager = new QtStringPropertyManager(this);
-    connect(m_stringManager, SIGNAL(valueChanged(QtProperty*, const QString&)),
-        this, SLOT(onValueChanged(QtProperty*, const QString&)));
+    connect(m_stringManager, SIGNAL(valueChanged(QtProperty*, const QString&)),this, SLOT(onValueChanged(QtProperty*, const QString&)));
 
     m_stringEditorFactory = new StringEditorFactory(this);
     m_browser->setFactoryForManager(m_stringManager, m_stringEditorFactory);
@@ -100,27 +96,26 @@ void QwtPropertyBrowser::InitSetupUI()
 }
 void QwtPropertyBrowser::onValueChanged(QtProperty* property, const QString& value)
 {
-    if (m_bBuilding)return;
-    Q_UNUSED(property)
-        Q_UNUSED(value)
+	if (m_bBuilding)return;
+	Q_UNUSED(property)
+	Q_UNUSED(value)
 
-        if (!m_plot)
-            return;
-        if (property == m_titleProperty)
-        {
-            m_settings->title = value;
-            applyTitleSettings_plot();
-        }
+	if (!m_plot)
+		return;
+	if (property == m_titleProperty)
+	{
+		m_settings->title = value;
+		applyTitleSettings_plot();
+	}
 }
 void QwtPropertyBrowser::onValueChanged(QtProperty* property, const QVariant& value)
 {
     if (m_bBuilding)return;
     Q_UNUSED(property)
-        Q_UNUSED(value)
+	Q_UNUSED(value)
 
-        if (!m_plot)
-            return;
-
+	if (!m_plot)
+		return;
 
     // 只处理我们关心的 "标题" 属性
     if (property == m_curveGroupProperty) {
@@ -887,7 +882,8 @@ void QwtPropertyBrowser::createAxisProperties()
     QStringList axisNames;
     axisNames << "X 底部" << "X 顶部" << "Y 左侧" << "Y 右侧";
 
-    for (int i = 0; i < axes.size(); i=i+2) {
+    for (int i = 0; i < axes.size(); i=i+2) 
+	{
         int axisId = axes[i];
         QString name = axisNames[i];
 

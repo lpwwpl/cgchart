@@ -1066,7 +1066,6 @@ bool FieldViewWidgets::loadFieldDataFile(const QString& filename)
 
     if (!hasValidData) {
         QMessageBox::warning(this,QString::fromUtf8("错误"),QString::fromUtf8("文件中没有找到有效的视场数据"));
-
         return false;
     }
 

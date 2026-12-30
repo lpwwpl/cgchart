@@ -69,8 +69,7 @@ void AberrationWidget::setupUI()
     // 图表选择下拉框
     m_plotCombo = new QComboBox(this);
     m_plotCombo->setEnabled(false);
-    connect(m_plotCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
-        this, &AberrationWidget::onPlotSelected);
+    connect(m_plotCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),this, &AberrationWidget::onPlotSelected);
     m_controlLayout->addWidget(m_plotCombo);
 
 
@@ -421,14 +420,8 @@ void AberrationWidget::onPlotViewChanged(
             info->settings->yAxis.max = source->settings->yAxis.max;
             info->settings->yAxis.step = source->settings->yAxis.step;
 
-            info->plot->setAxisScale(QwtPlot::xBottom,
-                info->settings->xAxis.min,
-                info->settings->xAxis.max,
-                info->settings->xAxis.step);
-            info->plot->setAxisScale(QwtPlot::yLeft,
-                info->settings->yAxis.min,
-                info->settings->yAxis.max,
-                info->settings->yAxis.step);
+            info->plot->setAxisScale(QwtPlot::xBottom,info->settings->xAxis.min,info->settings->xAxis.max,info->settings->xAxis.step);
+            info->plot->setAxisScale(QwtPlot::yLeft,info->settings->yAxis.min,info->settings->yAxis.max,info->settings->yAxis.step);
             info->plot->replot();
         }
     }
@@ -569,17 +562,12 @@ void AberrationWidget::onPlotSelected(int index)
     if (!m_propertyBrowser) 
     {
         // 创建属性浏览器，绑定当前图表的 settings 和控件
-        m_propertyBrowser = new QwtPropertyBrowser(info->settings,
-            info->plot,
-            info->grid,
-            info->legend,
-            this);
+        m_propertyBrowser = new QwtPropertyBrowser(info->settings,info->plot,info->grid,info->legend,this);
         connect(m_propertyBrowser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(updateXY()));
         connect(m_propertyBrowser, SIGNAL(signalYScaleAxes()), this, SLOT(updateAutoScaleY()));
         connect(m_propertyBrowser, SIGNAL(signalXScaleAxes()), this, SLOT(updateAutoScaleX()));
         connect(m_propertyBrowser, SIGNAL(signalUpdateLegend()), this, SLOT(updateLegend()));
-        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged,
-            this, &AberrationWidget::onPropertyChanged);
+        connect(m_propertyBrowser, &QwtPropertyBrowser::propertyChanged, this, &AberrationWidget::onPropertyChanged);
         m_controlLayout->addWidget(m_propertyBrowser);
 
         m_propertyBrowser->m_browser->removeProperty(m_propertyBrowser->group_item);         
@@ -838,8 +826,7 @@ bool AberrationWidget::loadDataFromFile(const QString& filename)
             plot->insertLegend(legend, QwtPlot::BottomLegend);
 
             // 连接图例点击信号
-            connect(legend, SIGNAL(clicked(const QVariant&, int)),
-                this, SLOT(onLegendClicked(const QVariant&)));
+            connect(legend, SIGNAL(clicked(const QVariant&, int)), this, SLOT(onLegendClicked(const QVariant&)));
 
             // 设置交互功能（拖拽和缩放）
             setupPlotInteractions(plot);
@@ -1028,31 +1015,24 @@ void AberrationWidget::slotDisplayProperties(int value)
 {
     m_propertyBrowser->setVisible(value);
 }
-bool AberrationWidget::setData(
-    std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool AberrationWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
 {
-dataList.clear();
+	dataList.clear();
     int lineIndex = 0;
     for (const auto& sourceLine : pChartData->chartLineList) {
         if (!sourceLine || sourceLine->pointList.empty())
             continue;
 
         AberrationData data;
-        data.chartName =
-            !sourceLine->chartName.empty()
-                ? QString::fromStdString(
-                    sourceLine->chartName)
-                : QString::fromStdString(
-                    pChartData->chartName);
+        data.chartName = !sourceLine->chartName.empty()
+                ? QString::fromStdString(sourceLine->chartName)
+                : QString::fromStdString(pChartData->chartName);
         data.lineIndex = lineIndex++;
         data.lineLabel = QString::fromStdString(sourceLine->lineLabel);
         data.viewFieldIndex = sourceLine->viewFieldIndex;
         data.waveLengthIndex = sourceLine->waveIndex;
         data.waveLength = sourceLine->waveLength;
-        data.lineColor = QColor::fromRgbF(
-            sourceLine->color.red,
-            sourceLine->color.green,
-            sourceLine->color.blue).name();
+        data.lineColor = QColor::fromRgbF(sourceLine->color.red,sourceLine->color.green,sourceLine->color.blue).name();
 
         for (const auto& point : sourceLine->pointList) {
             if (!point)
@@ -1181,8 +1161,7 @@ dataList.clear();
             plot->insertLegend(legend, QwtPlot::BottomLegend);
 
             // 连接图例点击信号
-            connect(legend, SIGNAL(clicked(const QVariant&, int)),
-                this, SLOT(onLegendClicked(const QVariant&)));
+            connect(legend, SIGNAL(clicked(const QVariant&, int)), this, SLOT(onLegendClicked(const QVariant&)));
 
             // 设置交互功能（拖拽和缩放）
             setupPlotInteractions(plot);

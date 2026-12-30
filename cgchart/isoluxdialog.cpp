@@ -460,17 +460,14 @@ void ISOLuxPlot::buildContourLines()
 					continue;
 
 				QVector3D edgePoint[4];
-				bool crossed[4] = {
-					false, false, false, false
-				};
+				bool crossed[4] = {false, false, false, false};
 
 				// ------------------------------------------------
 				// 计算一条边与等值线的交点。
 				// 使用 intensity 做线性插值，但 position 整体插值，
 				// 所以 x/y/z 都能与当前 surface 保持一致。
 				// ------------------------------------------------
-				auto interpolateEdge =
-					[&](int edge, int a, int b)
+				auto interpolateEdge =[&](int edge, int a, int b)
 				{
 					if (above[a] == above[b])
 						return;
@@ -524,8 +521,7 @@ void ISOLuxPlot::buildContourLines()
 					}
 
 					if (e0 >= 0 && e1 >= 0)
-						addSegment(edgePoint[e0],
-							edgePoint[e1]);
+						addSegment(edgePoint[e0],edgePoint[e1]);
 
 					continue;
 				}
@@ -545,17 +541,9 @@ void ISOLuxPlot::buildContourLines()
 				// contours.cpp 的核心做法：
 				// 取 cell 中心值决定 topology。
 				// ------------------------------------------------
-				if (crossCount == 4 &&
-					(code == 5 || code == 10)) {
-
-					const float center =
-						0.25f *
-						(val[0] + val[1] +
-							val[2] + val[3]);
-
-					const bool centerAbove =
-						center > level;
-
+				if (crossCount == 4 && (code == 5 || code == 10)) {
+					const float center = 0.25f * (val[0] + val[1] + val[2] + val[3]);
+					const bool centerAbove = center > level;
 					/*
 					 * edge:
 					 *
@@ -585,37 +573,24 @@ void ISOLuxPlot::buildContourLines()
 						if (centerAbove) {
 							// 中心也在 high side：
 							// high 区域连通，包围两个 low corner。
-							addSegment(edgePoint[0],
-								edgePoint[1]);
-
-							addSegment(edgePoint[2],
-								edgePoint[3]);
+							addSegment(edgePoint[0],edgePoint[1]);
+							addSegment(edgePoint[2],edgePoint[3]);
 						}
 						else {
 							// high 区域不连通。
-							addSegment(edgePoint[0],
-								edgePoint[3]);
-
-							addSegment(edgePoint[1],
-								edgePoint[2]);
+							addSegment(edgePoint[0],edgePoint[3]);
+							addSegment(edgePoint[1],edgePoint[2]);
 						}
 					}
 					else { // code == 5
 
 						// 1、3 顶点在 high side
-						if (centerAbove) {
-							addSegment(edgePoint[0],
-								edgePoint[3]);
-
-							addSegment(edgePoint[1],
-								edgePoint[2]);
+						if (centerAbove) {addSegment(edgePoint[0],edgePoint[3]);
+							addSegment(edgePoint[1],edgePoint[2]);
 						}
 						else {
-							addSegment(edgePoint[0],
-								edgePoint[1]);
-
-							addSegment(edgePoint[2],
-								edgePoint[3]);
+							addSegment(edgePoint[0],edgePoint[1]);
+							addSegment(edgePoint[2],edgePoint[3]);
 						}
 					}
 
@@ -625,11 +600,8 @@ void ISOLuxPlot::buildContourLines()
 				// 理论上标准 Marching Squares 不应该进入这里。
 				// 留一个容错处理，防止浮点边界数据导致异常。
 				if (crossCount > 1) {
-
 					int previous = -1;
-
 					for (int e = 0; e < 4; ++e) {
-
 						if (!crossed[e])
 							continue;
 
@@ -637,8 +609,7 @@ void ISOLuxPlot::buildContourLines()
 							previous = e;
 						}
 						else {
-							addSegment(edgePoint[previous],
-								edgePoint[e]);
+							addSegment(edgePoint[previous],edgePoint[e]);
 							previous = -1;
 						}
 					}

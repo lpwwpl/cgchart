@@ -62,10 +62,7 @@ void IESPolarWidget::initPlot()
     m_pen0_180 = QPen(Qt::blue, 2);
     m_curve0_180->setPen(m_pen0_180);
     m_curve0_180->setStyle(QwtPolarCurve::CurveStyle::Lines);
-    m_curve0_180->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,
-        QBrush(Qt::blue),
-        QPen(Qt::blue, 1),
-        QSize(2, 2)));
+    m_curve0_180->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,QBrush(Qt::blue),QPen(Qt::blue, 1),QSize(2, 2)));
     m_brush0_180 = QBrush(Qt::NoBrush);
     static_cast<FilledPolarCurve*>(m_curve0_180)->setFillBrush(m_brush0_180);
 
@@ -74,10 +71,7 @@ void IESPolarWidget::initPlot()
     m_pen90_270 = QPen(Qt::red, 2);
     m_curve90_270->setPen(m_pen90_270);
     m_curve90_270->setStyle(QwtPolarCurve::CurveStyle::Lines);
-    m_curve90_270->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,
-        QBrush(Qt::red),
-        QPen(Qt::red, 1),
-        QSize(2, 2)));
+    m_curve90_270->setSymbol(new QwtSymbol(QwtSymbol::Ellipse,QBrush(Qt::red),QPen(Qt::red, 1),QSize(2, 2)));
     m_brush90_270 = QBrush(Qt::NoBrush);
     static_cast<FilledPolarCurve*>(m_curve90_270)->setFillBrush(m_brush90_270);
 

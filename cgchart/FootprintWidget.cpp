@@ -518,18 +518,9 @@ void FootprintWidget::autoScaleAxes()
     m_initialYMin = m_initialYMin_orig;
     m_initialYMax = m_initialYMax_orig;
 
-    m_plot->setAxisScale(
-        QwtPlot::xBottom,
-        m_initialXMin,
-        m_initialXMax);
-    m_plot->setAxisScale(
-        QwtPlot::yLeft,
-        m_initialYMin,
-        m_initialYMax);
-    m_plot->setAxisScale(
-        QwtPlot::yRight,
-        m_initialYMin,
-        m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::xBottom,m_initialXMin,m_initialXMax);
+    m_plot->setAxisScale(QwtPlot::yLeft,m_initialYMin,m_initialYMax);
+    m_plot->setAxisScale(QwtPlot::yRight,m_initialYMin,m_initialYMax);
 
     m_current_factor = 1.0;
     m_plot->replot();
