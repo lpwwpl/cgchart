@@ -1,4 +1,5 @@
-﻿#include "SpotDiagramWidget.h"
+﻿#include <QDoubleSpinBox>
+#include "SpotDiagramWidget.h"
 #include <qwt_plot_renderer.h>
 #include <qwt_legend.h>
 #include <qwt_plot_layout.h>
@@ -44,13 +45,22 @@ SpotDiagramPlotter::SpotDiagramPlotter(QWidget* parent)
     m_settings = new PlotSettings();
     m_simple_browser = new SimplePropertyBrowser(m_settings, m_plot, m_grid, m_toolbar_plot->m_legend, this);
 
+    // 输入框在回车或失去焦点后才生效，避免输入过程中内容被改写；保留 6 位小数
+    for (QDoubleSpinBox* spinBox : m_simple_browser->findChildren<QDoubleSpinBox*>()) {
+        spinBox->setKeyboardTracking(false);
+        spinBox->setDecimals(6);
+    }
+
     connect(m_toolbar_plot, SIGNAL(signalFitView()), this, SLOT(fitView()));
     connect(m_toolbar_plot, SIGNAL(signalZoomIn()), this, SLOT(zoomIn()));
     connect(m_toolbar_plot, SIGNAL(signalZoomOut()), this, SLOT(zoomOut()));
     connect(m_toolbar_plot, SIGNAL(signalDisplayProperties(int)), this, SLOT(slotDisplayProperties(int)));
-    connect(m_simple_browser, SIGNAL(signalUpdateScaleDiv()), this, SLOT(applyManualAxisRanges()));
-    connect(m_simple_browser, SIGNAL(signalXScaleAxes()), this, SLOT(updateXScaleAxes()));
-    connect(m_simple_browser, SIGNAL(signalYScaleAxes()), this, SLOT(updateYScaleAxes()));
+    connect(m_simple_browser, &SimplePropertyBrowser::signalUpdateScaleDiv,
+        this, &SpotDiagramPlotter::applyManualAxisRanges);
+    connect(m_simple_browser, &SimplePropertyBrowser::signalXScaleAxes,
+        this, &SpotDiagramPlotter::updateXScaleAxes);
+    connect(m_simple_browser, &SimplePropertyBrowser::signalYScaleAxes,
+        this, &SpotDiagramPlotter::updateYScaleAxes);
     // 分割器
     m_splitter = new QSplitter(this);
     m_splitter->addWidget(m_toolbar_plot);
@@ -246,7 +256,11 @@ void SpotDiagramPlotter::setupPlot()
     m_zoomer->setMousePattern(QwtEventPattern::MouseSelect3, Qt::RightButton, Qt::AltModifier);
 
     // 连接缩放信号
-    connect(m_zoomer, &QwtPlotZoomer::zoomed, this, &SpotDiagramPlotter::updateLabelsForCurrentView);
+    connect(m_zoomer, &QwtPlotZoomer::zoomed, this, [this]() {
+        m_settings->xAxis.autoRange = false;
+        m_settings->yAxis.autoRange = false;
+        updateLabelsForCurrentView();
+        });
 
     // 设置缩放器的缩放栈最大深度
     m_zoomer->setMaxStackDepth(10);
@@ -261,7 +275,18 @@ void SpotDiagramPlotter::setupPlot()
     connect(m_magnifier, &MyPlotMagnifier::zoomed, this, &SpotDiagramPlotter::onZoomed);
 
     // 连接平移信号
-    connect(m_panner, &MyPlotPanner::panFinished, this, &SpotDiagramPlotter::updateLabelsForCurrentView);
+    connect(m_panner, &MyPlotPanner::panFinished, this, [this]() {
+        const QwtScaleDiv xDiv = m_plot->axisScaleDiv(QwtPlot::xBottom);
+        const QwtScaleDiv yDiv = m_plot->axisScaleDiv(QwtPlot::yLeft);
+        // 误差取范围的千分之一，单纯点击不算改变视图
+        if (qAbs(xDiv.lowerBound() - m_initialXMin) > qAbs(xDiv.range()) * 1e-3) {
+            m_settings->xAxis.autoRange = false;
+        }
+        if (qAbs(yDiv.lowerBound() - m_initialYMin) > qAbs(yDiv.range()) * 1e-3) {
+            m_settings->yAxis.autoRange = false;
+        }
+        updateLabelsForCurrentView();
+        });
 
     // 设置自动重绘
     m_plot->setAutoReplot(true);
@@ -274,23 +299,17 @@ void SpotDiagramPlotter::setupPlot()
 }
 void SpotDiagramPlotter::onZoomed()
 {
-    QwtInterval currentXRange = m_plot->axisInterval(QwtPlot::xBottom);
-    // 1. 计算当前范围和上次范围的长度 (maxValue - minValue)
-    double currentLength = currentXRange.width();
-    double savedLength = savedXRange.width();
-    // 2. 比较长度以判断放大或缩小
-    if (currentLength < savedLength) {
-        qDebug() << "放大操作";
-        zoomIn();
-    }
-    else if (currentLength > savedLength) {
-        qDebug() << "缩小操作";
+    // 放大器已经改过一次范围，和滚动前的宽度比较得到滚轮方向
+    const double currentWidth = m_plot->axisScaleDiv(QwtPlot::xBottom).range();
+    const double previousWidth = m_initialXMax - m_initialXMin;
+
+    // 向上滚动放大，向下滚动缩小
+    if (currentWidth < previousWidth) {
         zoomOut();
     }
-    else {
-        qDebug() << "视图未发生变化";
+    else if (currentWidth > previousWidth) {
+        zoomIn();
     }
-    savedXRange = currentXRange;
 }
 QString SpotDiagramPlotter::getFieldName(int fieldIndex) const
 {
@@ -444,6 +463,10 @@ void SpotDiagramPlotter::plotSpotDiagrams()
     m_plot->setAxisScale(QwtPlot::yLeft, yMin, yMax);
     m_plot->setAxisScale(QwtPlot::yRight, yMin, yMax);
 
+    // 新数据默认使用自动范围
+    m_settings->xAxis.autoRange = true;
+    m_settings->yAxis.autoRange = true;
+
     // 保存初始视图范围
     saveInitialView();
 
@@ -458,6 +481,9 @@ void SpotDiagramPlotter::plotSpotDiagrams()
 
     // 重新绘制
     m_plot->replot();
+
+    // 把实际坐标范围同步到属性面板
+    updateAxesSettings();
 }
 
 void SpotDiagramPlotter::addSpotDataToPlot(const QVector<SpotData>& data, double verticalOffset,
@@ -634,8 +660,37 @@ void SpotDiagramPlotter::updateAxisTicks()
     QList<double> majorTicks;
     QList<double> minorTicks; // 空列表，不显示次要刻度
 
-    // 只添加在范围内的点列中心位置作为主刻度
-    for (double tickPos : m_currentLeftTickLabels.keys()) {
+    QMap<double, QString> leftLabels = m_currentLeftTickLabels;
+    QMap<double, QString> rightLabels = m_currentRightTickLabels;
+
+    // 手动范围：按步长生成数值刻度，同时保留视场标签
+    const double step = m_settings->yAxis.step;
+    if (!m_settings->yAxis.autoRange && step > 0.0 && (yMax - yMin) / step <= 200.0) {
+        const double first = std::ceil(yMin / step);
+        for (int i = 0; (first + i) * step <= yMax + step * 1e-6; ++i) {
+            const double value = (first + i) * step;
+            bool nearField = false;
+            for (double center : m_currentLeftTickLabels.keys()) {
+                if (qAbs(center - value) < step * 0.5) {
+                    nearField = true;
+                    break;
+                }
+            }
+            if (!nearField) {
+                const QString text = QString::number(value, 'g', 6);
+                leftLabels[value] = text;
+                rightLabels[value] = text;
+            }
+        }
+    }
+
+    if (m_leftScaleDraw && m_rightScaleDraw) {
+        m_leftScaleDraw->updateTickLabels(leftLabels);
+        m_rightScaleDraw->updateTickLabels(rightLabels);
+    }
+
+    // 只添加在范围内的主刻度
+    for (double tickPos : leftLabels.keys()) {
         if (tickPos >= yMin && tickPos <= yMax) {
             majorTicks.append(tickPos);
         }
@@ -721,9 +776,9 @@ void SpotDiagramPlotter::updateTickLabelPositions()
 }
 void SpotDiagramPlotter::updateXScaleAxes()
 {
-    m_initialXMin = m_initialXMin_orig * m_current_factor;
-    m_initialXMax = m_initialXMax_orig * m_current_factor;
-    // 恢复初始视图范围
+    // 自动范围：恢复数据加载时的原始范围
+    m_initialXMin = m_initialXMin_orig;
+    m_initialXMax = m_initialXMax_orig;
     m_plot->setAxisScale(QwtPlot::xBottom, m_initialXMin, m_initialXMax);
 
     // 重新绘制
@@ -738,12 +793,12 @@ void SpotDiagramPlotter::updateAxesSettings()
     m_settings->yAxis.max = m_plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
     QwtScaleDiv temp = m_plot->axisScaleDiv(QwtPlot::xBottom);
     QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    if(ticks.size()>=2)
-    m_settings->xAxis.step = ticks[1] - ticks[0];
+    if (m_settings->xAxis.autoRange && ticks.size() >= 2)
+        m_settings->xAxis.step = ticks[1] - ticks[0];
     temp = m_plot->axisScaleDiv(QwtPlot::yLeft);
     ticks = temp.ticks(QwtScaleDiv::MajorTick);
-    if (ticks.size() >= 2)
-    m_settings->yAxis.step = ticks[1] - ticks[0];
+    if (m_settings->yAxis.autoRange && ticks.size() >= 2)
+        m_settings->yAxis.step = ticks[1] - ticks[0];
 
     m_simple_browser->blockSignals(true);
     m_simple_browser->applyXAxisSettings();
@@ -759,8 +814,9 @@ void SpotDiagramPlotter::updateAxesSettings()
 }
 void SpotDiagramPlotter::updateYScaleAxes()
 {
-    m_initialYMin = m_initialYMin_orig * m_current_factor;
-    m_initialYMax = m_initialYMax_orig * m_current_factor;
+    m_current_factor = 1;
+    m_initialYMin = m_initialYMin_orig;
+    m_initialYMax = m_initialYMax_orig;
 
     m_plot->setAxisScale(QwtPlot::yLeft, m_initialYMin, m_initialYMax);
     m_plot->setAxisScale(QwtPlot::yRight, m_initialYMin, m_initialYMax);
@@ -776,7 +832,8 @@ void SpotDiagramPlotter::applyManualAxisRanges()
 {
     if (!m_plot || !m_settings) return;
 
-    if (!m_settings->xAxis.autoRange)
+    if (!m_settings->xAxis.autoRange &&
+        m_settings->xAxis.max > m_settings->xAxis.min)
     {
         m_plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Floating, true);
         m_plot->setAxisScale(QwtPlot::xBottom,
@@ -784,7 +841,8 @@ void SpotDiagramPlotter::applyManualAxisRanges()
             m_settings->xAxis.step > 0.0 ? m_settings->xAxis.step : 0.0);
     }
 
-    if (!m_settings->yAxis.autoRange)
+    if (!m_settings->yAxis.autoRange &&
+        m_settings->yAxis.max > m_settings->yAxis.min)
     {
         m_plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Floating, true);
         m_plot->axisScaleEngine(QwtPlot::yRight)->setAttribute(QwtScaleEngine::Floating, true);
@@ -799,6 +857,12 @@ void SpotDiagramPlotter::applyManualAxisRanges()
     updateTickLabelPositions();
     updateAxisTicks();
     m_plot->replot();
+
+    // 记录当前视图，供后续缩放使用
+    m_initialXMin = m_plot->axisScaleDiv(QwtPlot::xBottom).lowerBound();
+    m_initialXMax = m_plot->axisScaleDiv(QwtPlot::xBottom).upperBound();
+    m_initialYMin = m_plot->axisScaleDiv(QwtPlot::yLeft).lowerBound();
+    m_initialYMax = m_plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
 }
 
 void SpotDiagramPlotter::updateLabelsForCurrentView()
@@ -977,6 +1041,9 @@ void SpotDiagramPlotter::showLegend(bool show)
 }
 void SpotDiagramPlotter::zoomIn()
 {
+    m_settings->xAxis.autoRange = false;
+    m_settings->yAxis.autoRange = false;
+
     //m_plot->setAxisScale(QwtPlot::xBottom,
     //    m_plot->axisScaleDiv(QwtPlot::xBottom).lowerBound() * 0.9,
     //    m_plot->axisScaleDiv(QwtPlot::xBottom).upperBound() * 0.9);
@@ -1015,6 +1082,9 @@ void SpotDiagramPlotter::zoomIn()
 
 void SpotDiagramPlotter::zoomOut()
 {
+    m_settings->xAxis.autoRange = false;
+    m_settings->yAxis.autoRange = false;
+
     //m_plot->setAxisScale(QwtPlot::xBottom,
     //    m_plot->axisScaleDiv(QwtPlot::xBottom).lowerBound() * 1.1,
     //    m_plot->axisScaleDiv(QwtPlot::xBottom).upperBound() * 1.1);
@@ -1053,6 +1123,8 @@ void SpotDiagramPlotter::zoomOut()
 
 void SpotDiagramPlotter::fitView()
 {
+    m_settings->xAxis.autoRange = true;
+    m_settings->yAxis.autoRange = true;
     //autoScaleAxes();
     //m_plot->replot();
     // 重置到初始视图

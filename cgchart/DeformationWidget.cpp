@@ -1,4 +1,5 @@
-﻿#include "DeformationWidget.h"
+﻿#include <QSignalBlocker>
+#include "DeformationWidget.h"
 #include <QFile>
 #include <QTextStream>
 #include <QMessageBox>
@@ -268,7 +269,19 @@ void MultiDeformationViewer::syncSettingsToPlot(PlotInfo* curInfo, PlotInfo* inf
     QwtPlotGrid* grid = info->grid;
     QwtLegend* legend = info->legend;
 
+    const QString ownTitle = info->settings->title;
+    const double xMin = info->m_initialXMin_orig;
+    const double xMax = info->m_initialXMax_orig;
+    const double yMin = info->m_initialYMin_orig;
+    const double yMax = info->m_initialYMax_orig;
+
     *info = *curInfo;
+
+    info->settings->title = ownTitle;
+    info->m_initialXMin = info->m_initialXMin_orig = xMin;
+    info->m_initialXMax = info->m_initialXMax_orig = xMax;
+    info->m_initialYMin = info->m_initialYMin_orig = yMin;
+    info->m_initialYMax = info->m_initialYMax_orig = yMax;
 
     //target settings
     PlotSettings* settings = info->settings;
@@ -389,23 +402,6 @@ void MultiDeformationViewer::syncSettingsToPlot(PlotInfo* curInfo, PlotInfo* inf
         // 取消反转
         plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Inverted, false);
         plot->axisScaleEngine(QwtPlot::yLeft)->setAttribute(QwtScaleEngine::Inverted, false);
-        // 确保范围是正序
-        if (xDiv.lowerBound() > xDiv.upperBound())
-        {
-            plot->setAxisScale(QwtPlot::xBottom, xDiv.upperBound(), xDiv.lowerBound());
-        }
-        else
-        {
-            plot->setAxisScale(QwtPlot::xBottom, xDiv.lowerBound(), xDiv.upperBound());
-        }
-        if (yDiv.lowerBound() > yDiv.upperBound())
-        {
-            plot->setAxisScale(QwtPlot::yLeft, yDiv.upperBound(), yDiv.lowerBound());
-        }
-        else
-        {
-            plot->setAxisScale(QwtPlot::yLeft, yDiv.lowerBound(), yDiv.upperBound());
-        }
         break;
     case PlotSettings::BottomRight:
         plot->axisScaleEngine(QwtPlot::xBottom)->setAttribute(QwtScaleEngine::Inverted, true);
@@ -523,6 +519,13 @@ void MultiDeformationViewer::fitview_info(PlotInfo* info)
     info->plot->replot();
 
     updateAxesSettings(info->plot, *info);
+    info->settings->xAxis.autoRange = true;
+    info->settings->yAxis.autoRange = true;
+    if (m_propertyBrowser && m_propertyBrowser->m_settings == info->settings) {
+        const QSignalBlocker blocker(m_propertyBrowser);
+        m_propertyBrowser->applyXAxisSettings();
+        m_propertyBrowser->applyYAxisSettings();
+    }
 }
 
 void MultiDeformationViewer::zoomOut_info(PlotInfo* info)
@@ -541,6 +544,11 @@ void MultiDeformationViewer::zoomOut_info(PlotInfo* info)
     info->plot->replot();
 
     updateAxesSettings(info->plot, *info);
+    if (m_propertyBrowser && m_propertyBrowser->m_settings == info->settings) {
+        const QSignalBlocker blocker(m_propertyBrowser);
+        m_propertyBrowser->applyXAxisSettings();
+        m_propertyBrowser->applyYAxisSettings();
+    }
 }
 void MultiDeformationViewer::zoomIn_info(PlotInfo* info)
 {
@@ -557,7 +565,12 @@ void MultiDeformationViewer::zoomIn_info(PlotInfo* info)
     // 重新绘制
     info->plot->replot();
 
-    updateAxesSettings(info->plot,*info);
+    updateAxesSettings(info->plot, *info);
+    if (m_propertyBrowser && m_propertyBrowser->m_settings == info->settings) {
+        const QSignalBlocker blocker(m_propertyBrowser);
+        m_propertyBrowser->applyXAxisSettings();
+        m_propertyBrowser->applyYAxisSettings();
+    }
 }
 void MultiDeformationViewer::zoomIn()
 {
@@ -775,7 +788,7 @@ void MultiDeformationViewer::updateX()
     if (!info || !info->plot || !info->settings)return;
 
     const auto& axis = info->settings->xAxis;
-    if (!axis.autoRange)
+    if (!axis.autoRange && axis.max > axis.min)
     {
         // QwtPropertyBrowser 已经把用户输入的 min/max/step 写入 settings。
         // 不能再从旧的 axisScaleDiv 反算 step，否则会把新 step 覆盖掉。
@@ -796,7 +809,7 @@ void MultiDeformationViewer::updateY()
     if (!info || !info->plot || !info->settings)return;
 
     const auto& axis = info->settings->yAxis;
-    if (!axis.autoRange)
+    if (!axis.autoRange && axis.max > axis.min)
     {
         // 同 X 轴：直接应用属性浏览器已经更新后的 Y 轴 step。
         info->plot->setAxisScale(QwtPlot::yLeft, axis.min, axis.max, axis.step);
@@ -911,7 +924,19 @@ void MultiDeformationViewer::updateAutoScaleX()
     PlotInfo* info = m_plotInfos[m_currentPlotIndex];
     if (!info)return;
 
+    // 恢复原始范围（不受之前缩放的影响）
+    info->m_initialXMin = info->m_initialXMin_orig;
+    info->m_initialXMax = info->m_initialXMax_orig;
     updateXScaleAxes(info->plot, *info);
+
+    // 同步 min/max/step 到属性面板
+    const QwtScaleDiv div = info->plot->axisScaleDiv(QwtPlot::xBottom);
+    const QList<double> ticks = div.ticks(QwtScaleDiv::MajorTick);
+    info->settings->xAxis.min = div.lowerBound();
+    info->settings->xAxis.max = div.upperBound();
+    if (ticks.size() > 1) {
+        info->settings->xAxis.step = ticks[1] - ticks[0];
+    }
 
     m_propertyBrowser->applyXAxisSettings();
 }
@@ -922,7 +947,19 @@ void MultiDeformationViewer::updateAutoScaleY()
     PlotInfo* info = m_plotInfos[m_currentPlotIndex];
     if (!info)return;
 
+    // 恢复原始范围（不受之前缩放的影响）
+    info->m_initialYMin = info->m_initialYMin_orig;
+    info->m_initialYMax = info->m_initialYMax_orig;
     updateYScaleAxes(info->plot, *info);
+
+    // 同步 min/max/step 到属性面板
+    const QwtScaleDiv div = info->plot->axisScaleDiv(QwtPlot::yLeft);
+    const QList<double> ticks = div.ticks(QwtScaleDiv::MajorTick);
+    info->settings->yAxis.min = div.lowerBound();
+    info->settings->yAxis.max = div.upperBound();
+    if (ticks.size() > 1) {
+        info->settings->yAxis.step = ticks[1] - ticks[0];
+    }
 
     m_propertyBrowser->applyYAxisSettings();
 }
@@ -967,31 +1004,23 @@ void MultiDeformationViewer::setupPlotInteractions(QwtPlot* plot)
 //根据info和plot更新xy
 void MultiDeformationViewer::updateAxesSettings(QwtPlot* plot, PlotInfo& info)
 {
-    if (!info.settings->xAxis.autoRange)
-    {
-        info.settings->xAxis.min = plot->axisScaleDiv(QwtPlot::xBottom).lowerBound();
-        info.settings->xAxis.max = plot->axisScaleDiv(QwtPlot::xBottom).upperBound();
-        QwtScaleDiv temp = plot->axisScaleDiv(QwtPlot::xBottom);
-        QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-        info.settings->xAxis.step = ticks[1] - ticks[0];
+    // 用户平移/缩放后转为手动范围
+    const QwtScaleDiv xDiv = plot->axisScaleDiv(QwtPlot::xBottom);
+    const QList<double> xTicks = xDiv.ticks(QwtScaleDiv::MajorTick);
+    info.settings->xAxis.autoRange = false;
+    info.settings->xAxis.min = info.m_initialXMin = xDiv.lowerBound();
+    info.settings->xAxis.max = info.m_initialXMax = xDiv.upperBound();
+    if (xTicks.size() > 1) {
+        info.settings->xAxis.step = xTicks[1] - xTicks[0];
     }
-    else
-    {
-        plot->setAxisScale(QwtPlot::xBottom, info.m_initialXMin, info.m_initialXMax);
-        plot->replot();
-    }
-    if (!info.settings->yAxis.autoRange)
-    {
-        info.settings->yAxis.min = plot->axisScaleDiv(QwtPlot::yLeft).lowerBound();
-        info.settings->yAxis.max = plot->axisScaleDiv(QwtPlot::yLeft).upperBound();
-        QwtScaleDiv temp = plot->axisScaleDiv(QwtPlot::yLeft);
-        QList<double> ticks = temp.ticks(QwtScaleDiv::MajorTick);
-        info.settings->yAxis.step = ticks[1] - ticks[0];
-    }
-    else
-    {
-        plot->setAxisScale(QwtPlot::yLeft, info.m_initialYMin, info.m_initialYMax);
-        plot->replot();
+
+    const QwtScaleDiv yDiv = plot->axisScaleDiv(QwtPlot::yLeft);
+    const QList<double> yTicks = yDiv.ticks(QwtScaleDiv::MajorTick);
+    info.settings->yAxis.autoRange = false;
+    info.settings->yAxis.min = info.m_initialYMin = yDiv.lowerBound();
+    info.settings->yAxis.max = info.m_initialYMax = yDiv.upperBound();
+    if (yTicks.size() > 1) {
+        info.settings->yAxis.step = yTicks[1] - yTicks[0];
     }
 }
 
@@ -1026,25 +1055,30 @@ void MultiDeformationViewer::updateAxesSettings_noparam()
     }
     if (!plot)return;
 
-    if (m_currentPlotIndex < 0 || m_currentPlotIndex >= m_plotInfos.size())return;
-    PlotInfo* selected_info = m_plotInfos[m_currentPlotIndex];
-    if (!selected_info)return;
+    PlotInfo* source = GetPlotInfo(plot);
+    if (!source || !m_propertyBrowser)return;
 
+    updateAxesSettings(plot, *source);
 
-    PlotInfo* interact_info = GetPlotInfo(plot);
-
-    updateAxesSettings(plot, *interact_info);
-
-    if (interact_info == selected_info)
-    {      
-        m_propertyBrowser->applyYAxisSettings();
-        m_propertyBrowser->applyXAxisSettings();
-        if (m_applyToAllCheckBox && m_applyToAllCheckBox->isChecked())
+    if (m_applyToAllCheckBox && m_applyToAllCheckBox->isChecked())
+    {
+        for (PlotInfo* info : m_plotInfos)
         {
-            // 应用到所有图表
-            applyAllSettingsToAllPlots();
+            if (info == source)
+                continue;
+            info->plot->setAxisScale(QwtPlot::xBottom, source->settings->xAxis.min,
+                source->settings->xAxis.max, source->settings->xAxis.step);
+            info->plot->setAxisScale(QwtPlot::yLeft, source->settings->yAxis.min,
+                source->settings->yAxis.max, source->settings->yAxis.step);
+            info->plot->replot();
+            updateAxesSettings(info->plot, *info);
         }
     }
+
+    // 刷新属性面板，期间屏蔽信号
+    const QSignalBlocker blocker(m_propertyBrowser);
+    m_propertyBrowser->applyXAxisSettings();
+    m_propertyBrowser->applyYAxisSettings();
 }
 
 void MultiDeformationViewer::onZoomOut()
@@ -1120,9 +1154,6 @@ QwtPlot* MultiDeformationViewer::createPlot(const QString& title, int fieldType,
     double xmin, double xmax,
     double ymin, double ymax, bool isYTitle) {
     QwtPlot* plot = new QwtPlot(this);
-    MyPlotMagnifier* m_magnifier = new MyPlotMagnifier(plot->canvas());
-    connect(m_magnifier, &MyPlotMagnifier::zoomIn, this, &MultiDeformationViewer::onZoomIn);
-    connect(m_magnifier, &MyPlotMagnifier::zoomOut, this, &MultiDeformationViewer::onZoomOut);
 
     plot->setTitle(title);
     plot->setAxisTitle(QwtPlot::xBottom, "X坐标(mm)");
