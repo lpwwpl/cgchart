@@ -1,6 +1,6 @@
 ﻿#include <QTimer>
 #include "FieldViewWidget.h"
-#include "DataStruct.h"
+#include "cgChartData.h"
 #include <QVBoxLayout>
 #include <QFile>
 #include <QTextStream>
@@ -768,15 +768,15 @@ void FieldViewWidget::slotDisplayProperties(int value)
 }
 
 
-bool FieldViewWidget::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
+bool FieldViewWidget::setData(std::shared_ptr<cgChartData::fieldMapChart> pChartData)
 {
     Q_UNUSED(pChartData);
 
-    auto sourceData = std::make_shared<odesSolverDataStruct::fieldMapChart>();
+    auto sourceData = std::make_shared<cgChartData::fieldMapChart>();
     sourceData->chartName = "Uncalibrated Distortion";
     sourceData->xLabel = "X-Field";
     sourceData->yLabel = "Y-Field";
-    sourceData->drawType = odesSolverDataStruct::vectorGraph;
+    sourceData->drawType = cgChartData::vectorGraph;
 
     for (int row = 0; row < 11; ++row) {
         const double y = 42.426407 - row * 8.4852814;
@@ -785,8 +785,8 @@ bool FieldViewWidget::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChar
             const double magnitude = 0.003 * std::sqrt(x * x + y * y);
             const double angle = std::atan2(-y, -x);
 
-            odesSolverDataStruct::point2D start(x, y);
-            odesSolverDataStruct::point2D end(x + magnitude * std::cos(angle), y + magnitude * std::sin(angle));
+            cgChartData::point2D start(x, y);
+            cgChartData::point2D end(x + magnitude * std::cos(angle), y + magnitude * std::sin(angle));
 
             sourceData->startPoint.push_back(start);
             sourceData->endPoint.push_back(end);
@@ -808,7 +808,7 @@ bool FieldViewWidget::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChar
         FieldData data;
         data.index = static_cast<int>(i);
 
-        const odesSolverDataStruct::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
+        const cgChartData::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
 
         data.xField = start.x();
         data.yField = start.y();

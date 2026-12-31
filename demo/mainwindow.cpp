@@ -34,12 +34,12 @@
 
 #include "DeformationWidget.h"
 #include "ThirdAberrationPlot.h"
-#include "chartWidget.h"
-#include "DataStruct.h"
+#include "cgchartWidget.h"
+#include "cgChartData.h"
 MainWindow::MainWindow(QWidget* parent)
     : QMainWindow(parent),
     ui(new Ui::MainWindow),
-    m_chartFactory(new CChartWidget(this)),
+    m_chartFactory(new CCGChartWidget(this)),
     m_iesLoader(std::make_shared<IESLoader>()),
     translator(nullptr)
 {
@@ -1109,7 +1109,7 @@ void MainWindow::on_actionthirdaberr_triggered()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::aberrThirdChart> data;
+    std::shared_ptr<cgChartData::aberrThirdChart> data;
     if (!loadThirdAberrationFromFile(filepath, data)) {
         return;
     }
@@ -1127,7 +1127,7 @@ void MainWindow::on_actiondeformation_triggered()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::chart> data;
+    std::shared_ptr<cgChartData::chart> data;
     if (!loadDeformationFromFile(filepath, data)) {
         return;
     }
@@ -1142,19 +1142,19 @@ void MainWindow::on_actiondeformation_triggered()
 
 namespace
 {
-    odesSolverDataStruct::RGBColor chartColorFromName(const QString& name)
+    cgChartData::RGBColor chartColorFromName(const QString& name)
     {
         const QString key = name.trimmed();
-        static const QMap<QString, odesSolverDataStruct::RGBColor> colors = {
-            { "RGBRed", odesSolverDataStruct::RGBColor(1.0, 0.0, 0.0, "RGBRed") },
-            { "RGBOrange", odesSolverDataStruct::RGBColor(1.0, 165.0 / 255.0, 0.0, "RGBOrange") },
-            { "RGBYellow", odesSolverDataStruct::RGBColor(1.0, 1.0, 0.0, "RGBYellow") },
-            { "RGBGreen", odesSolverDataStruct::RGBColor(0.0, 1.0, 0.0, "RGBGreen") },
-            { "RGBBlue", odesSolverDataStruct::RGBColor(0.0, 0.0, 1.0, "RGBBlue") },
-            { "RGBCyan", odesSolverDataStruct::RGBColor(0.0, 1.0, 1.0, "RGBCyan") },
-            { "RGBViolet", odesSolverDataStruct::RGBColor(0.5, 0.0, 1.0, "RGBViolet") }
+        static const QMap<QString, cgChartData::RGBColor> colors = {
+            { "RGBRed", cgChartData::RGBColor(1.0, 0.0, 0.0, "RGBRed") },
+            { "RGBOrange", cgChartData::RGBColor(1.0, 165.0 / 255.0, 0.0, "RGBOrange") },
+            { "RGBYellow", cgChartData::RGBColor(1.0, 1.0, 0.0, "RGBYellow") },
+            { "RGBGreen", cgChartData::RGBColor(0.0, 1.0, 0.0, "RGBGreen") },
+            { "RGBBlue", cgChartData::RGBColor(0.0, 0.0, 1.0, "RGBBlue") },
+            { "RGBCyan", cgChartData::RGBColor(0.0, 1.0, 1.0, "RGBCyan") },
+            { "RGBViolet", cgChartData::RGBColor(0.5, 0.0, 1.0, "RGBViolet") }
         };
-        return colors.value(key, odesSolverDataStruct::RGBColor(0.0, 0.0, 0.0, key.toStdString()));
+        return colors.value(key, cgChartData::RGBColor(0.0, 0.0, 0.0, key.toStdString()));
     }
 
     bool readAllLines(const QString& filename, QStringList& lines)
@@ -1173,14 +1173,14 @@ namespace
 
 bool MainWindow::loadFootprintFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::chart>& out)
+    std::shared_ptr<cgChartData::chart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::chart>();
+    out = std::make_shared<cgChartData::chart>();
     out->chartName = "Footprint";
 
     QString field;
@@ -1202,7 +1202,7 @@ bool MainWindow::loadFootprintFromFile(
             bottom = -radius;
         }
 
-        auto line = std::make_shared<odesSolverDataStruct::chartLine>();
+        auto line = std::make_shared<cgChartData::chartLine>();
         line->lineLabel = field.toStdString();
         const double points[4][2] = {
             { left, bottom },
@@ -1211,7 +1211,7 @@ bool MainWindow::loadFootprintFromFile(
             { right, bottom }
         };
         for (const auto& p : points) {
-            auto point = std::make_shared<odesSolverDataStruct::chartPoint>();
+            auto point = std::make_shared<cgChartData::chartPoint>();
             point->X = p[0];
             point->Y = p[1];
             line->pointList.push_back(point);
@@ -1261,19 +1261,19 @@ bool MainWindow::loadFootprintFromFile(
 
 bool MainWindow::loadAberrationFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::chart>& out)
+    std::shared_ptr<cgChartData::chart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::chart>();
+    out = std::make_shared<cgChartData::chart>();
     out->chartName = "Ray Aberration";
     out->axisXName = "Normalized Aperture";
     out->axisYName = "Aberration (mm)";
 
-    std::shared_ptr<odesSolverDataStruct::chartLine> current;
+    std::shared_ptr<cgChartData::chartLine> current;
     QString currentChartName;
     bool readingData = false;
     int lineIndex = 0;
@@ -1311,7 +1311,7 @@ bool MainWindow::loadAberrationFromFile(
                     .trimmed();
 
             current =
-                std::make_shared<odesSolverDataStruct::chartLine>();
+                std::make_shared<cgChartData::chartLine>();
 
             current->chartName =
                 currentChartName.toStdString();
@@ -1323,7 +1323,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("LINE INDEX:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1340,7 +1340,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("LINE LABEL:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1357,7 +1357,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("LINE COLOR:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1374,7 +1374,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("VIEW FIELD INDEX:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1391,7 +1391,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("WAVE LENGTH INDEX:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1408,7 +1408,7 @@ bool MainWindow::loadAberrationFromFile(
         if (line.startsWith("WAVE LENGTH:")) {
             if (!current) {
                 current =
-                    std::make_shared<odesSolverDataStruct::chartLine>();
+                    std::make_shared<cgChartData::chartLine>();
                 current->chartName =
                     currentChartName.toStdString();
             }
@@ -1454,7 +1454,7 @@ bool MainWindow::loadAberrationFromFile(
 
         auto point =
             std::make_shared<
-                odesSolverDataStruct::chartPoint>();
+                cgChartData::chartPoint>();
 
         point->X = x;
         point->Y = y;
@@ -1469,7 +1469,7 @@ bool MainWindow::loadAberrationFromFile(
 
 bool MainWindow::loadFieldFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::fieldMapChart>& out)
+    std::shared_ptr<cgChartData::fieldMapChart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
@@ -1478,13 +1478,13 @@ bool MainWindow::loadFieldFromFile(
 
     out =
         std::make_shared<
-            odesSolverDataStruct::fieldMapChart>();
+            cgChartData::fieldMapChart>();
 
     out->chartName = "Uncalibrated Distortion";
     out->xLabel = "X-Field";
     out->yLabel = "Y-Field";
     out->drawType =
-        odesSolverDataStruct::vectorGraph;
+        cgChartData::vectorGraph;
 
     for (const QString& raw : lines) {
         const QString line = raw.trimmed();
@@ -1526,9 +1526,9 @@ bool MainWindow::loadFieldFromFile(
             }
 
             out->drawType =
-                odesSolverDataStruct::scalarGraph;
+                cgChartData::scalarGraph;
 
-            const odesSolverDataStruct::point2D point(
+            const cgChartData::point2D point(
                 x,
                 y);
 
@@ -1579,11 +1579,11 @@ bool MainWindow::loadFieldFromFile(
             std::acos(-1.0) /
             180.0;
 
-        const odesSolverDataStruct::point2D start(
+        const cgChartData::point2D start(
             x,
             y);
 
-        const odesSolverDataStruct::point2D end(
+        const cgChartData::point2D end(
             x +
                 magnitude *
                     std::cos(radians),
@@ -1609,21 +1609,21 @@ bool MainWindow::loadFieldFromFile(
 
 bool MainWindow::loadDistortionFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::chart>& out)
+    std::shared_ptr<cgChartData::chart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::chart>();
+    out = std::make_shared<cgChartData::chart>();
     out->chartName = "Distortion";
 
     const QStringList labels = {
         "Relative Field", "Paraxial", "Real", "Distortion"
     };
     for (const QString& label : labels) {
-        auto line = std::make_shared<odesSolverDataStruct::chartLine>();
+        auto line = std::make_shared<cgChartData::chartLine>();
         line->lineLabel = label.toStdString();
         out->chartLineList.push_back(line);
     }
@@ -1663,7 +1663,7 @@ bool MainWindow::loadDistortionFromFile(
             { v[6], v[7] }
         };
         for (int i = 0; i < 4; ++i) {
-            auto point = std::make_shared<odesSolverDataStruct::chartPoint>();
+            auto point = std::make_shared<cgChartData::chartPoint>();
             point->X = values[i][0];
             point->Y = values[i][1];
             out->chartLineList[i]->pointList.push_back(point);
@@ -1676,14 +1676,14 @@ bool MainWindow::loadDistortionFromFile(
 
 bool MainWindow::loadSpotFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::dotChart>& out)
+    std::shared_ptr<cgChartData::dotChart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::dotChart>();
+    out = std::make_shared<cgChartData::dotChart>();
     out->chartName = "SPOT DIAGRAM";
     out->axisXName = "X";
     out->axisYName = "Y";
@@ -1742,7 +1742,7 @@ bool MainWindow::loadSpotFromFile(
                 const int wave = parts[4].toInt(&ok);
                 const double wavelength = parts[5].toDouble(&ok);
                 if (ok) {
-                    auto dot = std::make_shared<odesSolverDataStruct::dotData>();
+                    auto dot = std::make_shared<cgChartData::dotData>();
                     dot->X = x;
                     dot->Y = y;
                     dot->viewFieldIndex = field;
@@ -1760,12 +1760,12 @@ bool MainWindow::loadSpotFromFile(
 
     const int fieldCount = std::max(3, std::max(rms.size(), percent100.size()));
     for (int field = 0; field < fieldCount; ++field) {
-        auto item = std::make_shared<odesSolverDataStruct::fieldDotCase>();
+        auto item = std::make_shared<cgChartData::fieldDotCase>();
         item->fieldIndex = field;
         if (field < rms.size()) item->radiusX = rms[field];
         if (field < percent100.size()) item->radiusY = percent100[field];
         if (field < airyX.size() && field < airyY.size()) {
-            item->originPoint = odesSolverDataStruct::point2D(airyX[field], airyY[field]);
+            item->originPoint = cgChartData::point2D(airyX[field], airyY[field]);
         }
         out->fieldDotList.push_back(item);
     }
@@ -1775,17 +1775,17 @@ bool MainWindow::loadSpotFromFile(
 
 bool MainWindow::loadMTFFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::chart>& out)
+    std::shared_ptr<cgChartData::chart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::chart>();
+    out = std::make_shared<cgChartData::chart>();
     out->chartName = "MTF";
 
-    std::shared_ptr<odesSolverDataStruct::chartLine> current;
+    std::shared_ptr<cgChartData::chartLine> current;
     bool readingData = false;
     auto finish = [&]() {
         if (current && !current->pointList.empty()) {
@@ -1802,16 +1802,16 @@ bool MainWindow::loadMTFFromFile(
             continue;
         }
         if (line.startsWith("LINE INDEX:")) {
-            if (!current) current = std::make_shared<odesSolverDataStruct::chartLine>();
+            if (!current) current = std::make_shared<cgChartData::chartLine>();
             continue;
         }
         if (line.startsWith("LINE LABEL:")) {
-            if (!current) current = std::make_shared<odesSolverDataStruct::chartLine>();
+            if (!current) current = std::make_shared<cgChartData::chartLine>();
             current->lineLabel = line.mid(QString("LINE LABEL:").size()).trimmed().toStdString();
             continue;
         }
         if (line.startsWith("LINE COLOR:")) {
-            if (!current) current = std::make_shared<odesSolverDataStruct::chartLine>();
+            if (!current) current = std::make_shared<cgChartData::chartLine>();
             current->color = chartColorFromName(line.mid(QString("LINE COLOR:").size()).trimmed());
             continue;
         }
@@ -1829,7 +1829,7 @@ bool MainWindow::loadMTFFromFile(
             const double x = parts[1].toDouble(&okX);
             const double y = parts[2].toDouble(&okY);
             if (okX && okY) {
-                auto point = std::make_shared<odesSolverDataStruct::chartPoint>();
+                auto point = std::make_shared<cgChartData::chartPoint>();
                 point->X = x;
                 point->Y = y;
                 current->pointList.push_back(point);
@@ -1842,7 +1842,7 @@ bool MainWindow::loadMTFFromFile(
 
 bool MainWindow::loadThirdAberrationFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::aberrThirdChart>& out)
+    std::shared_ptr<cgChartData::aberrThirdChart>& out)
 {
     // 用 QFile 打开，支持中文路径
     QFile file(filename);
@@ -1850,7 +1850,7 @@ bool MainWindow::loadThirdAberrationFromFile(
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::aberrThirdChart>();
+    out = std::make_shared<cgChartData::aberrThirdChart>();
     std::string line;
     while (!file.atEnd()) {
         line = file.readLine().trimmed().toStdString();
@@ -1871,7 +1871,7 @@ bool MainWindow::loadThirdAberrationFromFile(
             if (values.size() != 9) continue;
         }
 
-        auto item = std::make_shared<odesSolverDataStruct::paraAberrThird>();
+        auto item = std::make_shared<cgChartData::paraAberrThird>();
         item->SA = values[0];
         item->TCO = values[1];
         item->TAS = values[2];
@@ -1888,17 +1888,17 @@ bool MainWindow::loadThirdAberrationFromFile(
 
 bool MainWindow::loadDeformationFromFile(
     const QString& filename,
-    std::shared_ptr<odesSolverDataStruct::chart>& out)
+    std::shared_ptr<cgChartData::chart>& out)
 {
     QStringList lines;
     if (!readAllLines(filename, lines)) {
         return false;
     }
 
-    out = std::make_shared<odesSolverDataStruct::chart>();
+    out = std::make_shared<cgChartData::chart>();
     const char* labels[6] = { "X", "Y", "Z", "Ux", "Uy", "Uz" };
     for (const char* label : labels) {
-        auto line = std::make_shared<odesSolverDataStruct::chartLine>();
+        auto line = std::make_shared<cgChartData::chartLine>();
         line->lineLabel = label;
         out->chartLineList.push_back(line);
     }
@@ -1919,7 +1919,7 @@ bool MainWindow::loadDeformationFromFile(
         if (!ok) continue;
 
         for (int column = 0; column < 6; ++column) {
-            auto point = std::make_shared<odesSolverDataStruct::chartPoint>();
+            auto point = std::make_shared<cgChartData::chartPoint>();
             point->X = index;
             point->Y = value[column];
             out->chartLineList[column]->pointList.push_back(point);
@@ -2154,7 +2154,7 @@ void MainWindow::showSpot()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::dotChart> data;
+    std::shared_ptr<cgChartData::dotChart> data;
     if (!loadSpotFromFile(filepath, data)) {
         return;
     }
@@ -2172,7 +2172,7 @@ void MainWindow::showTrace()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::chart> data;
+    std::shared_ptr<cgChartData::chart> data;
     if (!loadFootprintFromFile(filepath, data)) {
         return;
     }
@@ -2190,7 +2190,7 @@ void MainWindow::showAberration()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::chart> data;
+    std::shared_ptr<cgChartData::chart> data;
     if (!loadAberrationFromFile(filepath, data)) {
         return;
     }
@@ -2208,7 +2208,7 @@ void MainWindow::showMTF()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::chart> data;
+    std::shared_ptr<cgChartData::chart> data;
     if (!loadMTFFromFile(filepath, data)) {
         return;
     }
@@ -2226,7 +2226,7 @@ void MainWindow::showFov()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::fieldMapChart> data;
+    std::shared_ptr<cgChartData::fieldMapChart> data;
     if (!loadFieldFromFile(filepath, data)) {
         return;
     }
@@ -2244,7 +2244,7 @@ void MainWindow::showDistort()
         return;
     }
 
-    std::shared_ptr<odesSolverDataStruct::chart> data;
+    std::shared_ptr<cgChartData::chart> data;
     if (!loadDistortionFromFile(filepath, data)) {
         return;
     }

@@ -126,7 +126,7 @@ set(cgchart_SOURCES
 
     cgchart/ColorBarWidget.cpp
 
-	cgchart/chartWidget.cpp
+	cgchart/cgchartWidget.cpp
     cgchart/FieldGlyphWidget.cpp
     cgchart/ConeViewWidget.cpp
     cgchart/JonesViewWidget.cpp
@@ -165,8 +165,8 @@ set(cgchart_HEADERS
 
     cgchart/QwtPropertyBrowser.h
 
-	share/chartWidget.h
-	share/DataStruct.h
+	share/cgchartWidget.h
+	share/cgChartData.h
 
     cgchart/SimplePropertyBrowser.h
 
@@ -199,7 +199,7 @@ set(cgchart_HEADERS
     cgchart/LineViewWidget.h
 
     cgchart/AxisRangeUtils.h
-    share/DataStruct.h
+    share/cgChartData.h
 )
 
 # ============================================================
@@ -430,8 +430,8 @@ install(
 
     FILES
 
-        share/DataStruct.h
-        share/chartWidget.h
+        share/cgChartData.h
+        share/cgchartWidget.h
     DESTINATION
 
         ${CMAKE_INSTALL_INCLUDEDIR}/share

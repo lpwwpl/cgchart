@@ -9,13 +9,13 @@
 
 #include "ui_mainwindow.h"
 #include "tiny_ies.hpp"
-#include "DataStruct.h"
+#include "cgChartData.h"
 
 class ISOLuxDialog;
 class PolarDialog;
 class ThreeDDialog;
 class NewFileDialog;
-class CChartWidget;
+class CCGChartWidget;
 class IESLoader;
 
 enum EFileState
@@ -196,47 +196,47 @@ protected:
     /** 过滤对象事件并处理该控件的交互逻辑。 */
     bool eventFilter(QObject* obj, QEvent* event) override;
 private:
-    /** 读取痕迹图数据，并转换为 chartWidget 使用的通用曲线数据。 */
+    /** 读取痕迹图数据，并转换为 cgchartWidget 使用的通用曲线数据。 */
     bool loadFootprintFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::chart>& out);
+        std::shared_ptr<cgChartData::chart>& out);
 
-    /** 读取像差图数据，并转换为 chartWidget 使用的通用曲线数据。 */
+    /** 读取像差图数据，并转换为 cgchartWidget 使用的通用曲线数据。 */
     bool loadAberrationFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::chart>& out);
+        std::shared_ptr<cgChartData::chart>& out);
 
-    /** 读取视场图数据，并转换为 chartWidget 使用的视场数据。 */
+    /** 读取视场图数据，并转换为 cgchartWidget 使用的视场数据。 */
     bool loadFieldFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::fieldMapChart>& out);
+        std::shared_ptr<cgChartData::fieldMapChart>& out);
 
-    /** 读取畸变图数据，并转换为 chartWidget 使用的通用曲线数据。 */
+    /** 读取畸变图数据，并转换为 cgchartWidget 使用的通用曲线数据。 */
     bool loadDistortionFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::chart>& out);
+        std::shared_ptr<cgChartData::chart>& out);
 
-    /** 读取点列图数据，并转换为 chartWidget 使用的点列数据。 */
+    /** 读取点列图数据，并转换为 cgchartWidget 使用的点列数据。 */
     bool loadSpotFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::dotChart>& out);
+        std::shared_ptr<cgChartData::dotChart>& out);
 
-    /** 读取 MTF 数据，并转换为 chartWidget 使用的通用曲线数据。 */
+    /** 读取 MTF 数据，并转换为 cgchartWidget 使用的通用曲线数据。 */
     bool loadMTFFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::chart>& out);
+        std::shared_ptr<cgChartData::chart>& out);
 
-    /** 读取三阶像差数据，并转换为 chartWidget 使用的三阶像差数据。 */
+    /** 读取三阶像差数据，并转换为 cgchartWidget 使用的三阶像差数据。 */
     bool loadThirdAberrationFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::aberrThirdChart>& out);
+        std::shared_ptr<cgChartData::aberrThirdChart>& out);
 
-    /** 读取形变数据，并转换为 chartWidget 使用的通用曲线数据。 */
+    /** 读取形变数据，并转换为 cgchartWidget 使用的通用曲线数据。 */
     bool loadDeformationFromFile(
         const QString& filename,
-        std::shared_ptr<odesSolverDataStruct::chart>& out);
+        std::shared_ptr<cgChartData::chart>& out);
     Ui::MainWindow* ui;
-    CChartWidget* m_chartFactory;
+    CCGChartWidget* m_chartFactory;
     std::shared_ptr<IESLoader> m_iesLoader;
     QTranslator* translator;
 	 

@@ -14,7 +14,7 @@
 #include <qwt_scale_engine.h>
 #include <QSplitter>
 
-#include "DataStruct.h"
+#include "cgChartData.h"
 AberrationWidget::AberrationWidget(QWidget* parent)
     : QWidget(parent)
     , m_mainLayout(nullptr)
@@ -1015,7 +1015,7 @@ void AberrationWidget::slotDisplayProperties(int value)
 {
     m_propertyBrowser->setVisible(value);
 }
-bool AberrationWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool AberrationWidget::setData(std::shared_ptr<cgChartData::chart> pChartData)
 {
 	dataList.clear();
     int lineIndex = 0;

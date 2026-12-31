@@ -19,7 +19,7 @@
 #include <qwt_scale_engine.h>
 #include <qwt_scale_widget.h>
 
-#include "DataStruct.h"
+#include "cgChartData.h"
  
 MTFViewer::MTFViewer(QWidget* parent)
     : QWidget(parent)
@@ -651,7 +651,7 @@ void MTFViewer::slotDisplayProperties(int value)
 {
     m_simple_browser->setVisible(value);
 }
-bool MTFViewer::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool MTFViewer::setData(std::shared_ptr<cgChartData::chart> pChartData)
 {
     if (!pChartData || pChartData->chartLineList.empty())
         return false;

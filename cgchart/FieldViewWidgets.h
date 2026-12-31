@@ -19,7 +19,7 @@
 #include "FieldViewWidget.h"
 #include "FieldGlyphWidget.h"
 
-namespace odesSolverDataStruct
+namespace cgChartData
 {
     struct fieldMapChart;
 }
@@ -41,7 +41,7 @@ public:
     bool loadFieldDataFile(const QString& filename);
 
     bool setData(
-        std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData);
+        std::shared_ptr<cgChartData::fieldMapChart> pChartData);
 
     void setDrawType(int drawType);
 
@@ -96,7 +96,7 @@ private:
     void updateCurrentTypeView();
 
     void parseChartData(
-        std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData);
+        std::shared_ptr<cgChartData::fieldMapChart> pChartData);
 
     QPen getArrowPen(double magnitude) const;
     double getArrowLength(double magnitude) const;

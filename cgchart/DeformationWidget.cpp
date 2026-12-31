@@ -16,7 +16,7 @@
 #include <QFileDialog>
 #include <qwt_plot_renderer.h>
 
-#include "DataStruct.h"
+#include "cgChartData.h"
 
 // ==================== DataLoader 实现 ====================
 std::vector<NodeData> DataLoader::load(const std::string& filename) {
@@ -1319,7 +1319,7 @@ void MultiDeformationViewer::slotDisplayProperties(int value)
     m_controlWidget->setVisible(value);
 }
 
-bool MultiDeformationViewer::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool MultiDeformationViewer::setData(std::shared_ptr<cgChartData::chart> pChartData)
 {
     size_t count = std::numeric_limits<size_t>::max();
     for (size_t i = 0; i < 6; ++i) {

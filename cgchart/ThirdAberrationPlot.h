@@ -11,7 +11,7 @@
 #include "PlotBase.h"
 #include <math.h>
 class QSplitter;
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 	struct aberrThirdChart;
 }
@@ -30,7 +30,7 @@ public:
     void saveInitialView();
     void setupInteractions();
 
-	bool setData(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData);
+	bool setData(std::shared_ptr<cgChartData::aberrThirdChart> pChartData);
 
 public Q_SLOTS:
     void zoomIn();

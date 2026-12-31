@@ -8,7 +8,7 @@
 #include <qwt_text.h>
 #include <QSplitter>
 #include <qwt_scale_div.h>
-#include "DataStruct.h"
+#include "cgChartData.h"
 #include <qwt_scale_engine.h>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -665,7 +665,7 @@ void FootprintWidget::slotDisplayProperties(int value)
     m_simple_browser->setVisible(value);
 }
 
-bool FootprintWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool FootprintWidget::setData(std::shared_ptr<cgChartData::chart> pChartData)
 {
 	m_footprintData.clear();
     minX = std::numeric_limits<double>::max();

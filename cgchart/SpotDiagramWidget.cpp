@@ -1178,7 +1178,7 @@ void SpotDiagramPlotter::slotDisplayProperties(int value)
     m_simple_browser->setVisible(value);
 }
 bool SpotDiagramPlotter::setData(
-    std::shared_ptr<odesSolverDataStruct::dotChart> pChartData)
+    std::shared_ptr<cgChartData::dotChart> pChartData)
 {
     if (!pChartData || pChartData->dotList.empty()) {
         return false;

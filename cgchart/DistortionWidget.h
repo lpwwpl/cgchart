@@ -20,7 +20,7 @@
 #include "QwtPropertyBrowser.h"
 #include "PlotBase.h"
 #include <math.h>
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 	struct chart;
 }
@@ -50,7 +50,7 @@ public:
     void autoScaleAxes();
     void saveInitialView();
 
-	bool setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData);
+	bool setData(std::shared_ptr<cgChartData::chart> pChartData);
 
 public Q_SLOTS:
     void zoomIn();

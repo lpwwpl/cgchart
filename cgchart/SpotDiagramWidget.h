@@ -27,7 +27,7 @@
 #include "common.h"
 #include "PlotSetting.h"
 #include "PlotBase.h"
-#include "DataStruct.h"
+#include "cgChartData.h"
 
 // 点列图数据结构
 struct SpotData {
@@ -39,7 +39,7 @@ struct SpotData {
     double wavelength;  // 波长
     QString colorName;  // 颜色名称
 };
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 	struct dotChart;
 }
@@ -98,7 +98,7 @@ public:
     void setLegendPosition(bool leftSide);
     void showLegend(bool show);
     void autoScaleAxes();
-	bool setData(std::shared_ptr<odesSolverDataStruct::dotChart>);
+	bool setData(std::shared_ptr<cgChartData::dotChart>);
 
 private slots:
     // 缩放完成后的处理

@@ -22,7 +22,7 @@
 class QSplitter;
 class QComboBox;
 
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 	struct chart;
 }
@@ -145,7 +145,7 @@ public:
     void fitview_info(PlotInfo* info);
     PlotInfo* GetPlotInfo(QwtPlot* plot);
 
-	bool setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData);
+	bool setData(std::shared_ptr<cgChartData::chart> pChartData);
 public Q_SLOTS:
     void onPlotSelected(int index);
     void onApplyToAllToggled(bool checked);

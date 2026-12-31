@@ -22,7 +22,7 @@
 #include "QwtPropertyBrowser.h"
 #include "PlotBase.h"
 
-namespace odesSolverDataStruct
+namespace cgChartData
 {
     struct fieldMapChart;
 }
@@ -63,7 +63,7 @@ public:
     ~FieldViewWidget();
 
     bool loadFieldDataFile(const QString& filename);
-    bool setData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData);
+    bool setData(std::shared_ptr<cgChartData::fieldMapChart> pChartData);
     void clearData();
     void resetView();
     void autoScaleAxes();

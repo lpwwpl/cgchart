@@ -1,7 +1,7 @@
 ﻿#include <QTimer>
 
 #include "FieldViewWidgets.h"
-#include "DataStruct.h"
+#include "cgChartData.h"
 
 #include <QAction>
 #include <QComboBox>
@@ -327,7 +327,7 @@ void FieldViewWidgets::slotUpdateItemStyle(
     m_plot->replot();
 }
 
-void FieldViewWidgets::parseChartData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
+void FieldViewWidgets::parseChartData(std::shared_ptr<cgChartData::fieldMapChart> pChartData)
 {
     m_fieldData.clear();
     maxMagnitude = std::numeric_limits<double>::lowest();
@@ -339,7 +339,7 @@ void FieldViewWidgets::parseChartData(std::shared_ptr<odesSolverDataStruct::fiel
 		{
             continue;
         }
-        const odesSolverDataStruct::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
+        const cgChartData::point2D start = i < pChartData->startPoint.size() ? pChartData->startPoint[i] : pChartData->point[i];
         FieldData data;
         data.index = static_cast<int>(i);
         data.xField = start.x();
@@ -365,7 +365,7 @@ void FieldViewWidgets::parseChartData(std::shared_ptr<odesSolverDataStruct::fiel
 
         data.magnitude = std::sqrt(dx * dx + dy * dy);
 
-        if (pChartData->drawType == odesSolverDataStruct::scalarGraph && i < pChartData->radiaus.size()) 
+        if (pChartData->drawType == cgChartData::scalarGraph && i < pChartData->radiaus.size()) 
 		{
             data.magnitude = pChartData->radiaus[i];
         }
@@ -391,7 +391,7 @@ void FieldViewWidgets::parseChartData(std::shared_ptr<odesSolverDataStruct::fiel
     }
 }
 
-bool FieldViewWidgets::setData(std::shared_ptr<odesSolverDataStruct::fieldMapChart> pChartData)
+bool FieldViewWidgets::setData(std::shared_ptr<cgChartData::fieldMapChart> pChartData)
 {
     if (!pChartData) {
         return false;
@@ -405,19 +405,19 @@ bool FieldViewWidgets::setData(std::shared_ptr<odesSolverDataStruct::fieldMapCha
     }
 
     switch (pChartData->drawType) {
-    case odesSolverDataStruct::scalarGraph:
+    case cgChartData::scalarGraph:
         m_fieldMapType = Circle;
         break;
 
-    case odesSolverDataStruct::vectorGraph:
+    case cgChartData::vectorGraph:
         m_fieldMapType = Arrow;
         break;
 
-    case odesSolverDataStruct::astigmatismGraph:
+    case cgChartData::astigmatismGraph:
         m_fieldMapType = Line;
         break;
 
-    case odesSolverDataStruct::comaGraph:
+    case cgChartData::comaGraph:
         m_fieldMapType = Cone;
         break;
 

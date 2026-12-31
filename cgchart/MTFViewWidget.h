@@ -26,7 +26,7 @@
 
 
 #include "PlotBase.h"
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 	struct chart;
 }
@@ -54,7 +54,7 @@ public:
     // 自动缩放
     void autoScaleAxes();
 
-	bool setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData);
+	bool setData(std::shared_ptr<cgChartData::chart> pChartData);
 signals:
     void dataLoaded(bool success);
     void errorOccurred(const QString& message);

@@ -12,7 +12,7 @@
 #include <QSplitter>
 #include <qwt_scale_div.h>
 
-#include "DataStruct.h"
+#include "cgChartData.h"
 #include <qwt_scale_engine.h>
 DistortionGridWidget::DistortionGridWidget(QWidget* parent)
     : QWidget(parent)
@@ -714,7 +714,7 @@ void DistortionGridWidget::slotDisplayProperties(int value)
 {
     m_simple_browser->setVisible(value);
 }
-bool DistortionGridWidget::setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData)
+bool DistortionGridWidget::setData(std::shared_ptr<cgChartData::chart> pChartData)
 {
 	const auto& relLine = pChartData->chartLineList[0];
     const auto& paraxLine = pChartData->chartLineList[1];

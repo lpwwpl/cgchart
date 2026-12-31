@@ -10,7 +10,7 @@
 #include <QPen>
 #include <QSplitter>
 #include <QVBoxLayout>
-#include "DataStruct.h"
+#include "cgChartData.h"
 
 ThirdAberrationPlot::ThirdAberrationPlot(QWidget* parent) : QWidget(parent), m_multiBarChart(nullptr)
 {
@@ -467,7 +467,7 @@ void ThirdAberrationPlot::slotUpdateItemStyle(int index)
     m_plot->replot();
 }
 
-bool ThirdAberrationPlot::setData(std::shared_ptr<odesSolverDataStruct::aberrThirdChart> pChartData)
+bool ThirdAberrationPlot::setData(std::shared_ptr<cgChartData::aberrThirdChart> pChartData)
 {
     if (!pChartData || pChartData->pAberrThirdChart.empty())
         return false;

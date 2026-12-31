@@ -25,7 +25,7 @@
 #include "QwtPropertyBrowser.h"
 #include "PlotBase.h"
 
-namespace odesSolverDataStruct
+namespace cgChartData
 {
 struct chart;
 }
@@ -63,7 +63,7 @@ public:
     void syncSettingsToPlot(PlotInfo* settings, PlotInfo* info);
     void updateCurveStyle(QwtPlot* plot,MTFLine&);
 
-	bool setData(std::shared_ptr<odesSolverDataStruct::chart> pChartData);
+	bool setData(std::shared_ptr<cgChartData::chart> pChartData);
 
 public slots:
     void onLegendClicked(const QVariant& itemInfo);
